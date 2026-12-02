@@ -1,68 +1,104 @@
 # Lost Ruins: Hords of Doom
 
-Jogo de exploração de masmorra (*dungeon crawler*) desenvolvido para a disciplina de **Introdução à Programação**. O personagem nasce no **Lobby** (pátio das ruínas) e sobe os andares do castelo através de escadas até alcançar o topo.
+Jogo 2D de ação e exploração de masmorras desenvolvido em Python com a biblioteca Pygame para a disciplina de Introdução à Programação do Centro de Informática (CIn) da Universidade Federal de Pernambuco (UFPE).
 
-## Andares do Castelo
+## Visão Geral
 
-1. **Lobby:** Pátio inicial aberto com escada ao norte.
-2. **Andar 1 – Salão:** Sala interna com obstáculos de entulho e acesso para o andar superior e inferior.
-3. **Andar 2 – Galeria:** Sala com abismos no piso e caminho estreito até a próxima escada.
-4. **Andar 3 – Torre:** Topo do castelo com pilares e altar central.
-5. **Sala 5 – Covil do Lagarto (Ala Leste):** Arena acessível pela porta Leste do salão com a Chave de Prata. Derrote o Lagarto para obter a Chave Dourada.
+Em **Lost Ruins: Hords of Doom**, o jogador explora uma masmorra dividida em múltiplos ambientes interconectados. Para avançar até o altar no topo da torre, é necessário superar plataformas móveis sobre abismos, enfrentar inimigos, coletar armas e chaves específicas para destrancar portões e derrotar o guardião do covil.
 
-## Controles e Mecânicas Implementadas
+## Funcionalidades Principais
 
-* **Movimentação (`W A S D` ou `Setas`):** Deslize suave alinhado à grade de `17x17` células.
-* **Tutorial na entrada (`H`):** Abre somente ao pressionar `H` e explica os movimentos, a vida, as quedas, a proteção após dano, os baús e o portão. A exploração fica pausada durante a leitura. Pressione `H`, `Enter` ou `Esc` para voltar ao jogo. Ao iniciar ou reiniciar uma partida, o tutorial permanece fechado.
-* **Textos e interface:** Fonte Cinzel com aparência de inscrições antigas, renderizada sem suavização e ampliada em pixels de `2x2`. O tutorial usa uma moldura de pedra pixelada. A fonte e sua licença estão incluídas em `assets/fontes/`.
-* **Baús (`F`):** Fique ao lado de um baú fechado para ver a dica de interação e pressione `F` para abri-lo.
-* **Animações do personagem:** Corrida lateral com os 10 quadros de `personagem_corrida_x.png` e respiração com os 16 quadros de `New Piskel.png`, enviados por SrFaisca. As sequências são espelhadas para a esquerda, e o personagem mantém a direção ao parar. A subida usa a sequência de costas existente.
-* **Animações do personagem:** Corrida lateral com os 10 quadros de `corrida_direita.png` e respiração com os 16 quadros de `respiracao_direita.png`, enviados por SrFaisca. As sequências são espelhadas para a esquerda. Ao parar, o personagem respira virado para o último lado escolhido, inclusive após descer ou virar junto a uma parede. A subida usa `caminhada_costas.png`, e a parada nessa direção mantém a pose de costas.
-* **Transição de Andares:** Pisar nas escadas ao norte (sobe) ou ao sul (desce) transporta o personagem para o próximo mapa.
-* **Sistema de Vida (HUD):** Barra superior esquerda com **3 corações** (suportando dano de `0.5` coração).
-* **Invulnerabilidade e Hitstun:** Ao sofrer dano, o personagem pisca enquanto está invulnerável e fica momentaneamente paralisado pelo impacto.
-* **Queda em Buracos:** Na Galeria, pisar em um buraco desconta `0.5` coração, paralisa o jogador por `1.0s` e o devolve para uma célula segura antes da beirada.
+* **Exploração em Múltiplos Ambientes**:
+  * **Entrada da Masmorra (`lobby`)**: sala inicial com abismo central atravessado por três plataformas móveis horizontais, baú de equipamentos iniciais e portão norte com animação de abertura por proximidade.
+  * **Salão Central (`salao`)**: hub de conexão com patrulha de esqueletos e acessos trancados para as alas adjacentes.
+  * **Labirinto (`labirinto`)**: corredor com paredes internas e campo de visão radial reduzido ao redor do personagem até a abertura do baú central.
+  * **Covil do Lagarto (`ala_leste`)**: arena de combate contra o chefe final da masmorra.
+  * **Torre (`torre`)**: câmara superior com pilares e altar de ativação para conclusão do jogo.
+* **Sistema de Combate**:
+  * **Espada**: ataque corpo a corpo direcional com área de acerto ajustada à orientação do personagem e tempo de recarga.
+  * **Arco e Flecha**: disparo de projéteis à distância com cálculo vetorial e detecção de colisão por subpassos.
+* **Batalha contra Chefe (`lagarto.py`)**: máquina de estados cíclica composta por fase de preparação (com linha visual indicando a trajetória do disparo), rajada de projéteis de fogo e janela de vulnerabilidade (cooldown) na qual apenas ataques de espada causam dano.
+* **Inventário e Progressão**: capacidade para 5 itens selecionáveis por teclas numéricas (`1` a `5`) ou roda do mouse, painel de inventário expandido (`E`), abertura de baús e destrancamento de portões de prata e ouro.
+* **Sistema de Áudio (`audio.py`)**: reprodução de trilhas sonoras específicas por ambiente em canal dedicado, com transição gradual de volume (fade-in e fade-out) sem sobreposição de faixas.
+* **Interface e Usabilidade**: indicador de vida em corações (com suporte a dano fracionado de meio coração), contador de inimigos restantes, dicas contextuais de interação (`F`), painel de tutorial na entrada (`H`) e telas de derrota e créditos finais.
 
-## Sala 5 - Covil do Lagarto
+## Estrutura de Pastas
 
-Pegue a **Chave de Prata** no baú do Labirinto e volte ao Salão Central. Chegue ao lado da porta Leste e pressione **F** para usar a chave. Depois de destrancar, atravesse a porta normalmente. A porta Oeste do covil permite retornar ao salão durante ou depois da luta.
+```text
+lost-ruins/
+├── main.py                  # Ponto de entrada: instancia Aplicacao e inicia o loop principal
+├── assets/                  # Recursos multimídia do projeto
+│   ├── fontes/              # Tipografia utilizada na interface (Cinzel.ttf)
+│   ├── movimento_jogador/   # Sprite sheets de respiração, caminhada e ataque do personagem
+│   └── musicas/             # Trilhas sonoras dos ambientes (.mp3, .ogg)
+├── jogo/                    # Pacote principal com toda a lógica e renderização
+│   ├── aplicacao.py         # Gerenciamento da janela, câmera com zoom, loop (dt), eventos e HUD
+│   ├── configuracoes.py     # Constantes globais (grade 17x17, células 40px, FPS, velocidade, zoom)
+│   ├── blocos.py            # Identificadores numéricos dos terrenos, listas de colisão e texturas
+│   ├── mundos.py            # Classe Mundo e construção das matrizes e entidades de cada sala
+│   ├── mapa.py              # Validação de movimento, portas, baús, espinhos e renderização do mapa
+│   ├── jogador.py           # Classe Jogador: movimentação, pilha de teclas, vida, inventário e ataques
+│   ├── inimigos.py          # Classe inimigos: patrulha autônoma na grade, dano e animações
+│   ├── lagarto.py           # Lógica de estados, mira, disparos e renderização do chefe
+│   ├── arco.py              # Classe Projetil (flechas e fogo) com integração por subpassos
+│   ├── plataformas.py       # Classe Plataforma: balsas móveis e sincronização com o jogador
+│   ├── recursos.py          # Carregamento, recorte de sprite sheets e cache de imagens
+│   ├── entrada.py           # Geração procedural dos elementos gráficos da Entrada da Masmorra
+│   ├── arte_covil.py        # Geração procedural do piso octogonal e braseiros do covil
+│   ├── arte_portao.py       # Geração procedural dos portões metálicos e ícones de chaves
+│   ├── arte_inimigo.py      # Construção matricial dos sprites dos esqueletos
+│   ├── arte_lagarto.py      # Recorte e alinhamento das poses do chefe a partir da sprite sheet
+│   ├── audio.py             # Classe TrilhaSonora: controle de faixas e transição suave de volume
+│   └── textos.py            # Carregamento da fonte e renderização escalada
+└── tests/                   # Suíte de testes automatizados com unittest
+    ├── test_audio.py        # Testes unitários e de integração do sistema de áudio e troca de salas
+    └── test_sala5.py        # Testes do ciclo do chefe, combate, projéteis, chaves e reinício
+```
 
-* **Preparação (1,2 s):** O Lagarto mira uma vez na sua posição. A linha amarela no chão anuncia a trajetória; saia dela antes da rajada.
-* **Rajada (0,8 s):** Quatro projéteis seguem a direção anunciada. Cada impacto ou contato com o Lagarto tira **meio coração**, respeitando a invulnerabilidade do jogador.
-* **Brecha (2,4 s):** O Lagarto para e fica ofegante, com indicação verde. Aproxime-se, selecione a **Espada** e use **Espaço**. Ele tem seis pontos de vida e uma breve proteção entre golpes. Flechas e golpes fora dessa janela não tiram vida; um contorno e uma mensagem indicam o bloqueio.
-* **Recompensa:** A derrota remove o fogo e faz aparecer um único baú com a **Chave Dourada**, aberto com **F**. Use a chave com **F** junto à porta Norte do salão. As portas destrancadas, a derrota e o baú persistem nas revisitas. Reiniciar a partida restaura as fechaduras e a arena.
+## Requisitos e Execução
 
-Flechas e fogo compartilham a base de projéteis, com dono e tipo de dano. Somem ao atingir paredes, limites ou alvos, ao trocar de sala, na derrota ou no reinício. O inventário ampliado pausa o combate.
+### Pré-requisitos
 
-## Padrão de Código (Restrições da Disciplina)
+* Python 3.10 ou superior
+* Biblioteca Pygame (`pygame`)
 
-Todo o código segue estritamente as permissões das listas de Introdução à Programação:
-* **Sem classes, `sets`, `None`, `break` ou `continue`.**
-* Entidades como o jogador, os mapas e a aplicação são representadas por **dicionários** manipulados por funções puras.
+### Instalação
 
-## Estrutura do Projeto
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd <PASTA_DO_PROJETO>
+pip install pygame
+```
 
-| Arquivo / Pasta | Função |
+### Executar o Jogo
+
+```bash
+python main.py
+```
+
+### Executar os Testes Automatizados
+
+```bash
+python -m unittest discover -s tests
+```
+
+## Controles
+
+| Tecla / Ação | Função |
 | :--- | :--- |
-| `main.py` | Ponto de entrada que inicia o loop principal do jogo. |
-| `COMO_RODAR.md` | Passo a passo de instalação e solução de problemas de versão do Python. |
-| `GUIA_GIT.md` | Comandos essenciais de Git para a equipe trabalhar em branches separadas. |
-| `requirements.txt` | Dependência externa do projeto (`pygame`). |
-| `assets/` | Texturas `.png` dos pisos, paredes, obstáculos e personagem. |
-| `assets/movimento_jogador/` | Animações `corrida_direita.png`, `respiracao_direita.png` e `caminhada_costas.png`; poses estáticas `parado_direita.png` e `parado_costas.png`. As versões para a esquerda são geradas pelo jogo. |
-| `jogo/aplicacao.py` | Janela, relógio (`FPS`), loop principal, troca de andares e desenho do HUD. |
-| `jogo/configuracoes.py` | Dimensões da tela e da matriz (`17x17`), velocidade, FPS e caminho dos assets. |
-| `jogo/blocos.py` | Códigos numéricos dos terrenos, listas de obstáculos/buracos e mapa de imagens. |
-| `jogo/recursos.py` | Carregamento e redimensionamento das imagens da pasta `assets/`. |
-| `jogo/mapa.py` | Verificação de colisão, detecção de buracos e renderização da grade e escadas. |
-| `jogo/mundos.py` | Construção das matrizes e ligações entre os mapas, incluindo a Ala Leste. |
-| `jogo/lagarto.py` | Estado do miniboss em dicionário, mira, cronômetros, vulnerabilidade e feedback visual. |
-| `jogo/arte_lagarto.py` | Sprite de pixels do Lagarto, gerado no mesmo estilo do esqueleto. |
-| `jogo/arco.py` | Base compartilhada de flechas e fogo hostil, colisão e dano. |
-| `jogo/jogador.py` | Estado do personagem, movimentação na grade, dano, piscar e histórico de passos seguros. |
+| `W`, `A`, `S`, `D` ou Setas | Movimentar o personagem |
+| `Espaço` | Atacar com o item selecionado (Espada ou Arco) |
+| `F` | Interagir com baús, portas trancadas e altar |
+| `E` | Abrir ou fechar o inventário expandido |
+| `1` a `5` ou Roda do Mouse | Selecionar slot do inventário |
+| `H` | Abrir ou fechar o tutorial (na Entrada da Masmorra) |
+| `Enter` / `Esc` | Confirmar opções ou fechar menus |
 
-## Como Começar
+## Equipe
 
-* Para instalar e abrir o jogo na sua máquina, siga o **[COMO_RODAR.md](COMO_RODAR.md)**.
-* Para enviar suas alterações para o GitHub sem conflitos, siga o **[GUIA_GIT.md](GUIA_GIT.md)**.
-* Para validar as integrações, execute `python -m unittest discover -s tests -v`. A suíte da sala 5 cobre portas, combate, projéteis, recompensa, revisitas, pausa e reinício.
+* Felipe Manoel Silva (`fms5`)
+* Karllos Henrique Almeida Braga de Souza (`khabs`)
+* Mateus Juan Higino dos Santos (`mjhs`)
+* Matheus Santos de Mesquita (`msm5`)
+* Rodrigo Soares Negreiros (`rsn`)
+* Thalisson Lucas Ramos Matias (`tlrm`)
