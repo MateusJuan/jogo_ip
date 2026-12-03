@@ -1,5 +1,6 @@
 import pygame
 
+from jogo.arte_lagarto import carregar_lagarto
 from jogo.arte_inimigo import carregar_esqueleto
 from jogo.configuracoes import PASTA_ASSETS, TAMANHO_CELULA
 
@@ -68,6 +69,7 @@ def carregar_imagens():
 
     return {
         "esqueleto": carregar_esqueleto(),
+        "lagarto": carregar_lagarto(),
         "respiracao_direita": respiracao_direita,
         "respiracao_esquerda": [pygame.transform.flip(quadro, True, False)
                                for quadro in respiracao_direita],
