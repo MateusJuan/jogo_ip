@@ -241,6 +241,7 @@ class Aplicacao:
         chave = CHAVES_PORTAS[porta["trancada"]]
         if chave in self.jogador.inventario:
             porta["destrancada"] = True
+            self.jogador.inventario.remove(chave)
             self.mensagem_bau = "Porta destrancada!"
             self.tempo_mensage = 4.0
         return True
