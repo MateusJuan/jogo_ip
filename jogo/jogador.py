@@ -212,7 +212,7 @@ class Jogador:
 
             tela.blit(imagem, (x, round(self.y)))
 
-            if self.atacando and dy:
+            if self.atacando and dy and self.item_selecionado == "Espada":
                 img_espada = self.ataque_costas if dy < 0 else self.ataque_frente
                 if img_espada is not None:
                     tela.blit(img_espada, (round(self.x), round(self.y + dy * TAMANHO_CELULA)))

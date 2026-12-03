@@ -1,7 +1,6 @@
 import pygame
 
 from jogo.arte_inimigo import carregar_esqueleto
-from jogo.arte_lagarto import carregar_lagarto
 from jogo.configuracoes import PASTA_ASSETS, TAMANHO_CELULA
 
 
@@ -44,6 +43,11 @@ def _carregar_espada(nome):
     imagem = pygame.image.load(PASTA_ASSETS + "/" + nome).convert_alpha()
     return pygame.transform.scale(imagem, (TAMANHO_CELULA, TAMANHO_CELULA))
 
+def _carregar_arco(nome):
+    # Carrega a imagem do arco da pasta assets e garante transparência
+    imagem = pygame.image.load(PASTA_ASSETS + "/" + nome).convert_alpha()
+    return pygame.transform.scale(imagem, (TAMANHO_CELULA, TAMANHO_CELULA))
+
 
 def carregar_imagens():
     # carrega todas as texturas do jogo uma única vez e guarda em um dicionário.
@@ -59,9 +63,11 @@ def carregar_imagens():
     
     # Carrega a espada base (apontando para a direita) caso utilize
     espada_base = _carregar_espada("espada.png")
+    # Carrega o arco base (apontando para a direita) caso utilize
+    Arco = _carregar_arco("arco.png")
+
     return {
         "esqueleto": carregar_esqueleto(),
-        "lagarto": carregar_lagarto(),
         "respiracao_direita": respiracao_direita,
         "respiracao_esquerda": [pygame.transform.flip(quadro, True, False)
                                for quadro in respiracao_direita],
@@ -98,6 +104,7 @@ def carregar_imagens():
             "movimento_jogador/espada_esquerda.png", 2, 4, largura_em_celulas=2
         ),
         "ataque_costas": pygame.transform.rotate(espada_base, 90),
+        "Arco": Arco,
     }
 
 

@@ -44,6 +44,7 @@ class Aplicacao:
         self.imagens = carregar_imagens()
         self.icones_inventario = {
             "Espada": pygame.transform.scale(self.imagens["espada"], (28, 28)),
+            "Arco": pygame.transform.scale(self.imagens["Arco"], (28, 28)),
             "Chave de Prata": icone_chave("prata"),
             "Chave Dourada": icone_chave("dourada"),
         }
