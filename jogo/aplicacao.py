@@ -172,7 +172,7 @@ class Aplicacao:
                 elif evento.key == pygame.K_f:
                     if self._perto_do_altar():
                         self.vitoria = True
-                        self.trilha.parar()
+                        self.trilha.tocar_mapa("vitoria")
                     elif not self._interagir_porta():
                         self._interagir_bau()
 
