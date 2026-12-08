@@ -402,7 +402,7 @@ class Aplicacao:
             (self.fonte, "Matheus Mesquita", claro, 440),
             (self.fonte, "Rodrigo Negreiros", claro, 470),
             (self.fonte, "Thalisson Matias", claro, 500),
-            (self.fonte, "Trilha sonora escrita por matewx_j (Mateus Juan)", claro, 578),
+            (self.fonte, "Trilha sonora original: O Reino Esquecido", claro, 578),
             (self.fonte, "[Enter] Jogar novamente     [Esc] Sair", ouro, 620),
         )
         for fonte, mensagem, cor, y in linhas:

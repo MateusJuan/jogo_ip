@@ -1,0 +1,23 @@
+{
+  "title": "O Reino Esquecido",
+  "game": "Lost Ruins: Hords of Doom",
+  "concept": "Tema lento e misterioso para ruínas antigas, escondidas por muito tempo. A melodia solene e a textura acústica sugerem descoberta, memória e grandeza esquecida.",
+  "composition": "Partitura do projeto inicial editada no Maestro. O tema completo é apresentado duas vezes antes de entrar no loop do jogo; a emenda final usa crossfade.",
+  "key": "D minor",
+  "tempo_bpm": 72,
+  "meter": "4/4",
+  "bars": 15,
+  "repetitions_before_loop": 2,
+  "duration_seconds": 104.992,
+  "loop": true,
+  "single_track_for_all_maps": true,
+  "instrumentation": [
+    "corne inglês",
+    "harpa orquestral",
+    "violoncelo",
+    "trompa",
+    "tímpanos"
+  ],
+  "source_audio": "assets/musicas/Lost_Ruins_Hords_of_Doom_20261207_215517.mp3",
+  "audio": "assets/musicas/tema_principal.ogg"
+}
