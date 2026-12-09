@@ -5,7 +5,7 @@ from .blocos import SOLIDOS
 from jogo.arte_portao import icone_chave
 from jogo.configuracoes import (
     ALTURA, FPS, LARGURA, SLOTS_INVENTARIO,
-    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,RAIO_VISAO_PADRAO, RAIO_VISAO_REDUZIDO,
+    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,RAIO_VISAO_PADRAO, RAIO_VISAO_REDUZIDO, RAIO_VISAO_PARCIAL
 )
 from jogo.jogador import Jogador
 from jogo.mundos import criar_mundos
@@ -712,7 +712,9 @@ class Aplicacao:
 
     def _obter_raio_visao(self):
         # Exemplo: reduz o campo de visão no labirinto ou quando o jogador está com pouca vida
-        if self.mundo.ident == "labirinto" and not self.mundo.visao_restaurada:
+        if self.mundo.ident == "labirinto":
+            if self.mundo.visao_restaurada:
+                return RAIO_VISAO_PARCIAL
             return RAIO_VISAO_REDUZIDO
         return None       
 

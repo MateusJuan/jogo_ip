@@ -28,3 +28,4 @@ TITULO = "Lost Ruins: Hords of Doom"
 
 RAIO_VISAO_PADRAO = 220  # em pixels na tela
 RAIO_VISAO_REDUZIDO = 150
+RAIO_VISAO_PARCIAL = 320
