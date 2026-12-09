@@ -165,7 +165,10 @@ def _desenhar_porta(tela, abertura):
     # Duas folhas de madeira deslizam para as laterais dentro do portal.
     inicio = px + 8
     largura = 104
+    
+    # Modificação feita para rodar as animações no MacOS
     folha = pygame.Surface((largura // 2, 28))
+    
     folha.fill((32, 29, 25))
     for coluna in range(0, largura // 2, 9):
         pygame.draw.rect(folha, (91, 60, 37), (coluna + 1, 1, 7, 26))
