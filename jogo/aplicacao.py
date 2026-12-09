@@ -329,7 +329,11 @@ class Aplicacao:
         pygame.transform.scale(
             self.cena.subsurface(self.camera), self.tela.get_size(), self.tela
         )
+        
+        # Modificação feita para rodar as animações no MacOS
+        self.tela.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MAX)   
         self._desenhar_campo_de_visao(self._obter_raio_visao())
+       
         self._desenhar_nome()
         self._desenhar_vida()
         self._desenhar_contador_inimigos()
