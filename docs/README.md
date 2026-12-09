@@ -19,7 +19,7 @@ Em **Lost Ruins: Hords of Doom**, o jogador explora uma masmorra dividida em mú
   * **Arco e Flecha**: disparo de projéteis à distância com cálculo vetorial e detecção de colisão por subpassos.
 * **Batalha contra Chefe (`lagarto.py`)**: máquina de estados cíclica composta por fase de preparação (com linha visual indicando a trajetória do disparo), rajada de projéteis de fogo e janela de vulnerabilidade (cooldown) na qual apenas ataques de espada causam dano.
 * **Inventário e Progressão**: capacidade para 5 itens selecionáveis por teclas numéricas (`1` a `5`) ou roda do mouse, painel de inventário expandido (`E`), abertura de baús e destrancamento de portões de prata e ouro.
-* **Sistema de Áudio (`audio.py`)**: reprodução de trilhas sonoras específicas por ambiente em canal dedicado, com transição gradual de volume (fade-in e fade-out) sem sobreposição de faixas.
+* **Sistema de Áudio (`audio.py`)**: reprodução em loop de uma única composição orquestral de aproximadamente 1 minuto e 45 segundos, contínua em todos os mapas e na tela de vitória. A faixa foi editada no Maestro e usa corne inglês, harpa, violoncelo, trompa e tímpanos.
 * **Interface e Usabilidade**: indicador de vida em corações (com suporte a dano fracionado de meio coração), contador de inimigos restantes, dicas contextuais de interação (`F`), painel de tutorial na entrada (`H`) e telas de derrota e créditos finais.
 
 ## Estrutura de Pastas
@@ -30,7 +30,7 @@ lost-ruins/
 ├── assets/                  # Recursos multimídia do projeto
 │   ├── fontes/              # Tipografia utilizada na interface (Cinzel.ttf)
 │   ├── movimento_jogador/   # Sprite sheets de respiração, caminhada e ataque do personagem
-│   └── musicas/             # Trilhas sonoras dos ambientes (.mp3, .ogg)
+│   └── musicas/             # Tema principal em OGG e exportação fonte do Maestro em MP3
 ├── jogo/                    # Pacote principal com toda a lógica e renderização
 │   ├── aplicacao.py         # Gerenciamento da janela, câmera com zoom, loop (dt), eventos e HUD
 │   ├── configuracoes.py     # Constantes globais (grade 17x17, células 40px, FPS, velocidade, zoom)
@@ -48,7 +48,7 @@ lost-ruins/
 │   ├── arte_portao.py       # Geração procedural dos portões metálicos e ícones de chaves
 │   ├── arte_inimigo.py      # Construção matricial dos sprites dos esqueletos
 │   ├── arte_lagarto.py      # Recorte e alinhamento das poses do chefe a partir da sprite sheet
-│   ├── audio.py             # Classe TrilhaSonora: controle de faixas e transição suave de volume
+│   ├── audio.py             # Classe TrilhaSonora: tema único em loop para todo o jogo
 │   └── textos.py            # Carregamento da fonte e renderização escalada
 └── tests/                   # Suíte de testes automatizados com unittest
     ├── test_audio.py        # Testes unitários e de integração do sistema de áudio e troca de salas
@@ -75,6 +75,10 @@ pip install pygame
 ```bash
 python main.py
 ```
+
+### Trilha Sonora
+
+A faixa que o jogo reproduz é `assets/musicas/tema_principal.ogg`. O MP3 exportado do projeto no Maestro foi mantido em `assets/musicas/` como fonte da versão do jogo.
 
 ### Executar os Testes Automatizados
 
