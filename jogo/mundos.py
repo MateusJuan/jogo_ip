@@ -16,7 +16,7 @@ from jogo.blocos import (
 )
 from jogo.configuracoes import TAMANHO_MAPA
 from jogo.inimigos import inimigos
-from jogo.plataformas import Plataforma
+from jogo.plataformas import Plataforma, PlataformaVertical
 from jogo.lagarto import criar_lagarto
 
 
@@ -42,6 +42,7 @@ def criar_mundos():
     galeria = _criar_galeria()
     torre = _criar_torre()
     labirinto = _criar_labirinto()
+    ala_oeste_a = _criar_ala_oeste_a()
     ala_leste = _criar_ala_leste()
     sala_chefe = _criar_sala_chefe()
     return {
@@ -50,6 +51,7 @@ def criar_mundos():
         galeria.ident: galeria,
         torre.ident: torre,
         labirinto.ident: labirinto,
+        ala_oeste_a.ident: ala_oeste_a,
         ala_leste.ident: ala_leste,
         sala_chefe.ident: sala_chefe,
     }
@@ -111,7 +113,7 @@ def _criar_lobby():
     _preencher(grade, 7, 12, 9, 15, GALERIA_CHAO)
     _preencher(grade, 6, 1, 12, 3, GALERIA_CHAO)
     grade[2][11] = BAU_FECHADO
-    baus = {(11, 2): ["Espada","Arco"]}
+    baus = {(11, 2): ["Espada"]}
     escadas = _escada("norte", "salao", 8, 15, True)
     plataformas = [
         Plataforma(2, 10, 3, 2, 2, 12, 1, 0.38),
@@ -140,10 +142,10 @@ def _criar_salao():
     # Porta Leste: Trancada por fechadura de prata
     escadas.update(_escada("leste", "ala_leste", 1, 8, True, trancada="prata"))
     
-    # Porta Oeste (Ala Oeste): Leva para o Labirinto
+    # Porta Oeste (Ala Oeste): Leva para a Ala Oeste A
     for x, y in _celulas_portao("oeste"):
         grade[y][x] = SALAO_CHAO
-    escadas.update(_escada("oeste", "labirinto", 15, 8, True, trancada = "espinhos"))
+    escadas.update(_escada("oeste", "ala_oeste_a", 15, 8, True, trancada = "espinhos"))
 
     lista_inimigos = [inimigos(6, 6), inimigos(10, 6), inimigos(6, 10), inimigos(10, 10)]
     return Mundo("salao", "Andar 1 - Salão Central", grade, escadas, inimigos=lista_inimigos)
@@ -227,7 +229,7 @@ def _criar_labirinto():
     # --- PORTÃO DE ENTRADA / SAÍDA (Lado Leste) ---
     # Mantém a abertura no leste (x=16, y=7..9) para o jogador entrar em (15, 8) e voltar ao salão
     escadas = {}
-    escadas.update(_escada("leste", "salao", 1, 8, False))
+    escadas.update(_escada("leste", "ala_oeste_a", 1, 8, False))
 
     lista_inimigos = [inimigos(4, 8), inimigos(4, 9)]
 
@@ -238,4 +240,21 @@ def _criar_sala_chefe():
     grade = _grade(TORRE_CHAO)
     _borda(grade, SALAO_PAREDE)
 
-_preencher(grade, 1, 1, 16, 16,TORRE_CHAO)
+    _preencher(grade, 1, 1, 16, 16,TORRE_CHAO)
+
+
+def _criar_ala_oeste_a():
+    grade = _grade(GALERIA_BURACO)
+    _borda(grade, GALERIA_PAREDE)
+    _preencher(grade, 1, 7, 2, 9, GRAMA)
+    _preencher(grade, 14, 7, 15, 9, GRAMA)
+    grade[8][3] = GRAMA
+    plataformas = [PlataformaVertical(x, -1 if x % 2 == 0 else 1)
+                   for x in range(4, 14)]
+    escadas = _escada("leste", "salao", 1, 8, False)
+    escadas.update(_escada("oeste", "labirinto", 15, 8, True))
+    mundo = Mundo("ala_oeste_a", "Ala Oeste A", grade, escadas, plataformas=plataformas)
+    mundo.botao = (3, 8)
+    mundo.botao_ativado = False
+    mundo.tempo_queda_bau = 0.0
+    return mundo

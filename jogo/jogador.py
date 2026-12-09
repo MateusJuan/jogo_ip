@@ -276,11 +276,11 @@ class Jogador:
             self.em_movimento = False
         else:
             self.levar_dano(0.5)
-            #corrigido bug de ficar parado no ar quando cai da plataforma.
-            '''if len(self.passos_seguros) >= 2:
-                destino_seguro = self.passos_seguros[-2]
-            else:'''
-            destino_seguro = self.passos_seguros[0]
+            # Na Ala Oeste A, retorna ao inicio da passarela.
+            if mundo.ident == "ala_oeste_a":
+                destino_seguro = (14, 8)
+            else:
+                destino_seguro = self.passos_seguros[0]
             self.definir_posicao(destino_seguro[0], destino_seguro[1])
             self.passos_seguros = [destino_seguro]
             self.tempo_parado = 1.0
