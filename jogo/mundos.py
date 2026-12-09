@@ -43,6 +43,7 @@ def criar_mundos():
     torre = _criar_torre()
     labirinto = _criar_labirinto()
     ala_leste = _criar_ala_leste()
+    sala_chefe = _criar_sala_chefe()
     return {
         lobby.ident: lobby,
         salao.ident: salao,
@@ -50,6 +51,7 @@ def criar_mundos():
         torre.ident: torre,
         labirinto.ident: labirinto,
         ala_leste.ident: ala_leste,
+        sala_chefe.ident: sala_chefe,
     }
 
 
@@ -231,3 +233,9 @@ def _criar_labirinto():
 
     return Mundo("labirinto", "Labirinto", grade, escadas, baus=baus, inimigos=lista_inimigos)
 
+def _criar_sala_chefe():
+    #cria a sala do chefe fechando todas as bordas
+    grade = _grade(TORRE_CHAO)
+    _borda(grade, SALAO_PAREDE)
+
+_preencher(grade, 1, 1, 16, 16,TORRE_CHAO)
