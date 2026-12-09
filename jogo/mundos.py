@@ -236,11 +236,10 @@ def _criar_labirinto():
     return Mundo("labirinto", "Labirinto", grade, escadas, baus=baus, inimigos=lista_inimigos)
 
 def _criar_sala_chefe():
-    #cria a sala do chefe fechando todas as bordas
+    # cria a sala do chefe fechando todas as bordas.
     grade = _grade(TORRE_CHAO)
     _borda(grade, SALAO_PAREDE)
-
-    _preencher(grade, 1, 1, 16, 16,TORRE_CHAO)
+    return Mundo("sala_chefe", "Sala do Chefe", grade, {})
 
 
 def _criar_ala_oeste_a():
