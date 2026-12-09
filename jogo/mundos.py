@@ -113,7 +113,7 @@ def _criar_lobby():
     _preencher(grade, 7, 12, 9, 15, GALERIA_CHAO)
     _preencher(grade, 6, 1, 12, 3, GALERIA_CHAO)
     grade[2][11] = BAU_FECHADO
-    baus = {(11, 2): ["Espada"]}
+    baus = {(11, 2): ["Espada",]}
     escadas = _escada("norte", "salao", 8, 15, True)
     plataformas = [
         Plataforma(2, 10, 3, 2, 2, 12, 1, 0.38),

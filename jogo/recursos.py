@@ -50,6 +50,8 @@ def _carregar_arco(nome):
     return pygame.transform.scale(imagem, (TAMANHO_CELULA, TAMANHO_CELULA))
 
 
+
+
 def carregar_imagens():
     # carrega todas as texturas do jogo uma única vez e guarda em um dicionário.
     respiracao_direita = _carregar_animacao_piskel(
@@ -66,6 +68,7 @@ def carregar_imagens():
     espada_base = _carregar_espada("espada.png")
     # Carrega o arco base (apontando para a direita) caso utilize
     Arco = _carregar_arco("arco.png")
+    
 
     return {
         "esqueleto": carregar_esqueleto(),
@@ -78,6 +81,9 @@ def carregar_imagens():
         ),
         "caminhada_frente": _carregar_animacao_piskel(
             "movimento_jogador/caminhada_frente.png", 3, 4
+        ),
+        "flecha_animacao": _carregar_animacao_piskel(
+            "flecha.png", 3, 4
         ),
         "caminhada_direita": caminhada_direita,
         "caminhada_esquerda": [pygame.transform.flip(quadro, True, False)

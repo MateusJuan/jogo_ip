@@ -1,4 +1,5 @@
 import pygame
+import math
 
 from jogo.blocos import SOLIDOS
 from jogo.configuracoes import TAMANHO_CELULA, TAMANHO_MAPA
@@ -8,7 +9,7 @@ from jogo.lagarto import ferir_lagarto, retangulo_lagarto
 class Projetil:
     # Base compartilhada pelas flechas do jogador e pelo fogo hostil do lagarto.
     def __init__(self, x, y, direcao, dano=1, velocidade=450.0,
-                 dono="jogador", tipo_dano="flecha", tempo_vida=1.5):
+                 dono="jogador", tipo_dano="flecha", tempo_vida=1.5, quadros=None, fps_animacao = 9.0):
         dx, dy = direcao
         if dx == 0 and dy == 0:
             dx, dy = 1, 0
@@ -25,6 +26,9 @@ class Projetil:
         self.tipo_dano = tipo_dano
         self.ativa = True
         self.tempo_vida = tempo_vida
+        self.quadros = quadros or []
+        self.fps_animacao = fps_animacao
+        self.tempo_animacao = 0.0
 
     def retangulo(self):
         tamanho = 14 if self.tipo_dano == "fogo" else 10
@@ -62,6 +66,8 @@ class Projetil:
         self.tempo_vida = max(0.0, self.tempo_vida - max(0.0, dt))
         if self.tempo_vida == 0:
             self.ativa = False
+        elif self.quadros and self.tipo_dano != "fogo":
+            self.tempo_animacao += max(0.0, dt)
 
     def _atingir_alvos(self, inimigos, jogador, chefe):
         area = self.retangulo()
@@ -99,6 +105,12 @@ class Projetil:
 
         if self.tipo_dano == "fogo":
             self._desenhar_fogo(tela)
+        elif self.quadros:
+            indice = int(self.tempo_animacao * self.fps_animacao) % len(self.quadros)
+            angulo = -math.degrees(math.atan2(self.direcao[1], self.direcao[0]))
+            sprite = pygame.transform.rotate(self.quadros[indice], angulo)
+            rect = sprite.get_rect(center=(round(self.x), round(self.y)))
+            tela.blit(sprite, rect)
         else:
             pygame.draw.rect(tela, (240, 210, 90), self.retangulo())
 
