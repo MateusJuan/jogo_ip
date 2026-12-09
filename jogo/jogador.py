@@ -346,7 +346,7 @@ class Jogador:
         if chefe and not chefe["morto"] and area_ataque.colliderect(retangulo_lagarto(chefe)):
             ferir_lagarto(chefe, 1, "espada")
 
-    def atacar_arco(self, flechas):
+    def atacar_arco(self, flechas, quadros_animacao=None):
         # dispara uma flecha na direção do olhar caso o item selecionado seja "Arco".
         if (
             self.item_selecionado != "Arco"
@@ -366,6 +366,7 @@ class Jogador:
             direcao=self.direcao_olhar,
             dano=1,
             velocidade=450.0,
+            quadros=quadros_animacao,
         )
         flechas.append(nova_flecha)
         return True

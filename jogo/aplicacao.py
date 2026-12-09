@@ -179,7 +179,9 @@ class Aplicacao:
 
                 elif evento.key == pygame.K_SPACE:
                     if self.jogador.item_selecionado == "Arco":
-                        self.jogador.atacar_arco(self.flechas)
+                        self.jogador.atacar_arco(
+                            self.flechas,
+                            quadros_animacao=self.imagens["flecha_animacao"],)
                     elif self.jogador.item_selecionado == "Espada":
                         self.jogador.ataque(self.mundo.inimigos, self.mundo.chefe)
                         self._verificar_derrota_chefe()
