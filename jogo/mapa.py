@@ -50,6 +50,8 @@ def pode_andar(mundo, x, y, jogador=None):
         return mundo.ident != "lobby" or mundo.abertura_porta >= 1.0
     
     # na matriz usamos [y][x], pois 'y' representa a linha e 'x' a coluna.
+    if mundo.ident == "ala_oeste_a" and mundo.grade[y][x] == BAU_ABERTO:
+        return True
     return mundo.grade[y][x] not in SOLIDOS
 
 
@@ -72,11 +74,22 @@ def desenhar_mapa(tela, mundo, imagens):
         for x, bloco in enumerate(linha):
             if not lobby and not covil:
                 nome_imagem = IMAGENS[bloco]
+                if mundo.ident == "ala_oeste_a" and bloco in (BAU_FECHADO, BAU_ABERTO):
+                    nome_imagem = "grama"
                 tela.blit(imagens[nome_imagem], (x * TAMANHO_CELULA, y * TAMANHO_CELULA))
             if bloco == BAU_FECHADO:
-                _desenhar_bau(tela, x, y)
+                altura = round(160 * mundo.tempo_queda_bau / 0.6) if mundo.ident == "ala_oeste_a" else 0
+                _desenhar_bau(tela, x, y, altura)
             elif bloco == BAU_ABERTO:
                 _desenhar_bau_aberto(tela, x, y)
+
+    if mundo.ident == "ala_oeste_a":
+        for plataforma in mundo.plataformas:
+            plataforma.desenhar(tela, imagens["grama"])
+        x, y = mundo.botao
+        cor = (205, 170, 55) if mundo.botao_ativado else (170, 55, 45)
+        pygame.draw.rect(tela, (65, 65, 65), (x * TAMANHO_CELULA + 6, y * TAMANHO_CELULA + 6, 28, 28))
+        pygame.draw.rect(tela, cor, (x * TAMANHO_CELULA + 10, y * TAMANHO_CELULA + 10, 20, 20))
 
     if lobby:
         _desenhar_porta(tela, mundo.abertura_porta)
@@ -183,7 +196,7 @@ def _desenhar_porta(tela, abertura):
     pygame.draw.rect(tela, (57, 66, 59), (px, 37, 120, 3))
 
 
-def _desenhar_bau(tela, x, y):
+def _desenhar_bau(tela, x, y, altura=0):
     # Bau fechado decorativo: madeira, ferragens douradas e fechadura.
     px, py = x * TAMANHO_CELULA, y * TAMANHO_CELULA
     detalhes = (
@@ -205,6 +218,8 @@ def _desenhar_bau(tela, x, y):
 
 #verificar se há algum baú perto
 def obter_bau_proximo(mundo, jogador):
+    if mundo.ident == "ala_oeste_a" and mundo.tempo_queda_bau > 0:
+        return None
     jx, jy = jogador.grade_x, jogador.grade_y
     for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         bx, by = jx + dx, jy + dy

@@ -104,6 +104,7 @@ class Aplicacao:
 
                 self._atualizar_combate(dt)
                 if not self.jogador.game_over:
+                    self._atualizar_botao_oeste(dt)
                     self._verificar_escada()
             if self.jogador.game_over:
                 self._limpar_projeteis()
@@ -266,6 +267,19 @@ class Aplicacao:
         else:
             texto_itens = ", ".join(itens) if itens else "vazio"
             self.mensagem_bau = f"Baú aberto! Você encontrou: {texto_itens}"
+
+    def _atualizar_botao_oeste(self, dt):
+        mundo = self.mundo
+        if mundo.ident != "ala_oeste_a":
+            return
+        if mundo.tempo_queda_bau > 0:
+            mundo.tempo_queda_bau = max(0.0, mundo.tempo_queda_bau - dt)
+        posicao = (self.jogador.grade_x, self.jogador.grade_y)
+        if not self.jogador.em_movimento and posicao == mundo.botao and not mundo.botao_ativado:
+            mundo.botao_ativado = True
+            mundo.tempo_queda_bau = 0.6
+            mundo.grade[8][2] = BAU_FECHADO
+            mundo.baus[(2, 8)] = ["Arco"]
 
     def _verificar_escada(self):
         # troca de andar caso o personagem tenha parado exatamente sobre uma célula de escada.
