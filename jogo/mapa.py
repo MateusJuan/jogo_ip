@@ -82,18 +82,19 @@ def desenhar_mapa(tela, mundo, imagens):
                 )
                 tela.blit(imagens[nome_imagem], (x * TAMANHO_CELULA, y * TAMANHO_CELULA))
 
-    if not lobby and not covil:
-        desenhar_abismo(tela, mundo)
-
     if mundo.ident == "ala_oeste_a":
-        bloco_plataforma = imagens["grama"]
+        desenhar_abismo(tela, mundo)
+        bloco_plataforma = imagens["galeria_chao"]
         for plataforma in mundo.plataformas:
             plataforma.desenhar(tela, bloco_plataforma)
         _desenhar_ala_oeste_a(tela, mundo)
     elif mundo.ident == "ala_oeste_b":
+        desenhar_abismo(tela, mundo)
         _desenhar_olhos(tela, mundo)
     elif mundo.ident == "salao":
         desenhar_salao(tela)
+    elif not lobby and not covil:
+        desenhar_abismo(tela, mundo)
 
     # Desenha os baús após os pisos e plataformas para que não sejam cobertos.
     for y, linha in enumerate(mundo.grade):

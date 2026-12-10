@@ -297,9 +297,29 @@ class Jogador:
         else:
             self.levar_dano(0.5)
             destino_seguro = self.passos_seguros[-1]
+            if mundo.ident == "ala_oeste_a":
+                destino_seguro = self._ponto_seguro_ala_oeste(mundo)
             self.definir_posicao(destino_seguro[0], destino_seguro[1])
             self.tempo_parado = 1.0
             self.em_movimento = False
+
+    def _ponto_seguro_ala_oeste(self, mundo):
+        # Cada lado do abismo tem uma plataforma fixa segura para reaparecer.
+        meio = len(mundo.grade[0]) // 2
+        lado = 1 if self.grade_x <= meio else -1
+        candidato = (2, 8) if lado == 1 else (14, 8)
+        if not identificando_buraco(mundo, *candidato) and pode_andar(mundo, *candidato, self):
+            return candidato
+
+        for distancia in range(1, meio + 1):
+            x = candidato[0] + distancia * lado
+            if not 0 <= x < len(mundo.grade[0]):
+                break
+            for y in range(7, 10):
+                if pode_andar(mundo, x, y, self) and not identificando_buraco(mundo, x, y):
+                    return x, y
+
+        return self.passos_seguros[0]
 
     @property
     def item_selecionado(self):

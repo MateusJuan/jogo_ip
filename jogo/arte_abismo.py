@@ -46,23 +46,23 @@ def _desenhar_borda(arte, x, y, lado):
 
     crista = ((1, 1), (8, 2), (15, 1), (22, 2), (31, 1), (38, 2))
     pygame.draw.lines(
-        arte, (111, 127, 115, 255), False,
+        arte, (101, 91, 76, 255), False,
         [_ponto_borda(px, py, lado, distancia, profundidade)
          for distancia, profundidade in crista], 2,
     )
     sombra = ((0, 7), (12, 6), (23, 8), (celula, 6))
     pygame.draw.lines(
-        arte, (5, 12, 21, 255), False,
+        arte, (5, 7, 12, 255), False,
         [_ponto_borda(px, py, lado, distancia, profundidade)
          for distancia, profundidade in sombra], 2,
     )
 
+    # Pequenas quebras de pedra marcam a borda irregular do vão.
     marca = (x * 13 + y * 7) % 15 + 7
-    fissura = ((marca, 2), (marca - 2, 4), (marca + 1, 6))
-    pygame.draw.lines(
-        arte, (30, 45, 48, 255), False,
-        [_ponto_borda(px, py, lado, distancia, profundidade)
-         for distancia, profundidade in fissura], 1,
+    pygame.draw.line(
+        arte, (40, 34, 30, 255),
+        _ponto_borda(px, py, lado, marca, 2),
+        _ponto_borda(px, py, lado, marca - 2, 5), 1,
     )
 
 
@@ -76,15 +76,8 @@ def _criar_arte_abismo(celulas):
     mascara = pygame.Surface((largura, altura), pygame.SRCALPHA)
     detalhes = pygame.Surface((largura, altura), pygame.SRCALPHA)
 
-    for y in range(altura):
-        proporcao = y / max(1, altura - 1)
-        cor = (
-            round(31 - 19 * proporcao),
-            round(53 - 35 * proporcao),
-            round(68 - 37 * proporcao),
-            255,
-        )
-        pygame.draw.line(textura, cor, (0, y), (largura - 1, y))
+    # O fundo quase preto cria um fosso profundo, sem reflexos ou marcas de água.
+    textura.fill((7, 8, 12, 255))
 
     for x, y in celulas:
         pygame.draw.rect(mascara, (255, 255, 255, 255),
@@ -100,27 +93,17 @@ def _criar_arte_abismo(celulas):
         largura_componente = direita - esquerda
         altura_componente = base - topo
 
-        # Camadas largas de água escura dão escala ao vazio sem pontilhado repetido.
-        for proporcao, cor, espessura in (
-            (0.88, (74, 119, 132, 35), 2),
-            (0.66, (45, 88, 105, 42), 2),
-            (0.43, (17, 42, 62, 48), 0),
-        ):
-            meia_largura = max(celula // 2, round(largura_componente * proporcao / 2))
-            meia_altura = max(celula // 2, round(altura_componente * proporcao / 2))
-            retangulo = pygame.Rect(
-                centro_x - meia_largura, centro_y - meia_altura,
-                meia_largura * 2, meia_altura * 2,
-            )
-            pygame.draw.ellipse(detalhes, cor, retangulo, espessura)
-
-        fluxo = (
-            (esquerda + largura_componente // 8, centro_y + altura_componente // 5),
-            (centro_x - largura_componente // 7, centro_y - altura_componente // 9),
-            (centro_x + largura_componente // 6, centro_y + altura_componente // 12),
-            (direita - largura_componente // 9, centro_y - altura_componente // 5),
+        # Silhuetas discretas de alvenaria no fundo reforçam a profundidade do fosso.
+        pygame.draw.line(
+            detalhes, (36, 34, 34, 95),
+            (esquerda + largura_componente // 5, centro_y),
+            (direita - largura_componente // 5, centro_y), 1,
         )
-        pygame.draw.lines(detalhes, (83, 133, 142, 38), False, fluxo, 2)
+        pygame.draw.line(
+            detalhes, (24, 24, 28, 110),
+            (centro_x, topo + altura_componente // 4),
+            (centro_x, base - altura_componente // 4), 1,
+        )
 
     textura.blit(detalhes, (0, 0))
     textura.blit(mascara, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
