@@ -73,11 +73,47 @@ def carregar_imagens():
     espada_base = _carregar_espada("espada.png")
     # Carrega o arco base (apontando para a direita) caso utilize
     Arco = _carregar_arco("arco.png")
+
+    folha_blocos_chefe = pygame.image.load(PASTA_ASSETS + "/blocos_chefe.png").convert_alpha()
+    largura_bloco = folha_blocos_chefe.get_width()
+    altura_bloco = folha_blocos_chefe.get_height() // 2
+    bloco_chefe_parado = folha_blocos_chefe.subsurface(
+        (0, 0, largura_bloco, altura_bloco)
+    ).copy()
+    bloco_chefe_movendo = folha_blocos_chefe.subsurface(
+        (0, altura_bloco, largura_bloco, altura_bloco)
+    ).copy()
+
+    folha_chefao = pygame.image.load(PASTA_ASSETS + "/chefao_sprites.png").convert_alpha()
+    largura_chefao = folha_chefao.get_width() // 3
+    altura_chefao = folha_chefao.get_height() // 4
+    sprites_chefao = [
+        pygame.transform.scale(
+            folha_chefao.subsurface((coluna * largura_chefao, linha * altura_chefao,
+                                     largura_chefao, altura_chefao)),
+            (TAMANHO_CELULA * 3, TAMANHO_CELULA * 3),
+        )
+        for linha in range(4) for coluna in range(3)
+    ]
+    folha_impacto = pygame.image.load(PASTA_ASSETS + "/impacto.png").convert_alpha()
+    impactos_chefao = []
+    for linha in range(3):
+        for coluna in range(3):
+            impactos_chefao.append(folha_impacto.subsurface((
+                coluna * TAMANHO_CELULA, linha * TAMANHO_CELULA,
+                TAMANHO_CELULA, TAMANHO_CELULA,
+            )).copy())
+    perigo = _carregar("perigo.png", com_alpha=True)
     
 
     return {
         "esqueleto": carregar_esqueleto(),
         "lagarto": carregar_lagarto(),
+        "chefao_sprites": sprites_chefao,
+        "impactos_chefao": impactos_chefao,
+        "bloco_chefe_parado": bloco_chefe_parado,
+        "bloco_chefe_movendo": bloco_chefe_movendo,
+        "perigo": perigo,
         "respiracao_direita": respiracao_direita,
         "respiracao_esquerda": [pygame.transform.flip(quadro, True, False)
                                for quadro in respiracao_direita],

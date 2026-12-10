@@ -378,7 +378,8 @@ class Jogador:
                     )
                     if area_ataque.colliderect(rect_inimigo):
                         inimigo.levar_dano(1)
-        if chefe and not chefe["morto"] and area_ataque.colliderect(retangulo_lagarto(chefe)):
+        if (chefe and chefe.get("tipo") != "chefao" and not chefe["morto"]
+                and area_ataque.colliderect(retangulo_lagarto(chefe))):
             ferir_lagarto(chefe, 1, "espada")
 
     def atacar_arco(self, flechas, quadros_animacao=None):

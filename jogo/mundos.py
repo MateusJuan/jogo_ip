@@ -17,6 +17,7 @@ from jogo.configuracoes import TAMANHO_MAPA
 from jogo.inimigos import inimigos
 from jogo.plataformas import Plataforma, PlataformaVertical
 from jogo.lagarto import criar_lagarto
+from jogo.chefao import criar_chefao
 
 
 class Mundo:
@@ -243,8 +244,10 @@ def _criar_sala_chefe():
     _borda(grade, SALAO_PAREDE)
     _preencher(grade, 1, 1, TAMANHO_MAPA - 2, TAMANHO_MAPA - 2, TORRE_CHAO)
     escadas = _escada("sul", "salao", 8, 1, False)
-    escadas.update(_escada("norte", "torre", 8, 15, True))
-    return Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
+    escadas.update(_escada("norte", "torre", 8, 15, True, trancada="chefe"))
+    mundo = Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
+    mundo.chefe = criar_chefao()
+    return mundo
 
 def _criar_ala_oeste_a():
     grade = _grade(GALERIA_BURACO)

@@ -23,6 +23,9 @@ def criar_lagarto(grade_x, grade_y):
 
 
 def retangulo_lagarto(lagarto):
+    if lagarto.get("tipo") == "chefao":
+        tamanho = TAMANHO_CELULA * 3
+        return pygame.Rect(round(lagarto["x"]), round(lagarto["y"]), tamanho, tamanho)
     return pygame.Rect(round(lagarto["x"]), round(lagarto["y"]),
                        TAMANHO_CELULA, TAMANHO_CELULA)
 

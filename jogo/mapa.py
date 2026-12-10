@@ -7,6 +7,7 @@ from jogo.arte_portao import desenhar_portao
 from jogo.blocos import BAU_FECHADO,BAU_ABERTO, BURACOS, IMAGENS, SOLIDOS
 from jogo.configuracoes import TAMANHO_CELULA, TAMANHO_MAPA
 from jogo.entrada import desenhar_entrada
+from jogo.chefao import POSICAO_ESTATUA
 
 
 CHAVES_PORTAS = {"prata": "Chave de Prata", "dourada": "Chave Dourada"}
@@ -16,8 +17,11 @@ def _espinhos_ativos(mundo):
     return mundo.ident == "salao" and any(not inimigo.morto for inimigo in mundo.inimigos)
 
 
-def porta_precisa_chave(escada):
-    return escada.get("trancada") in CHAVES_PORTAS and not escada.get("destrancada", False)
+def porta_precisa_chave(escada, mundo=None):
+    tranca = escada.get("trancada")
+    if tranca == "chefe":
+        return not mundo or not mundo.chefe or not mundo.chefe["morto"]
+    return tranca in CHAVES_PORTAS and not escada.get("destrancada", False)
 
 
 def obter_porta_trancada_proxima(mundo, jogador):
@@ -26,7 +30,7 @@ def obter_porta_trancada_proxima(mundo, jogador):
     x, y = jogador.grade_x, jogador.grade_y
     for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
         escada = mundo.escadas.get((x + dx, y + dy))
-        if escada and porta_precisa_chave(escada):
+        if escada and escada.get("trancada") in CHAVES_PORTAS and porta_precisa_chave(escada, mundo):
             return escada
     return False
 
@@ -43,13 +47,18 @@ def pode_andar(mundo, x, y, jogador=None):
         escada = mundo.escadas[(x, y)]
         tranca = escada.get("trancada")
         
-        if porta_precisa_chave(escada):
+        if porta_precisa_chave(escada, mundo):
             return False
         elif tranca == "espinhos":
             if _espinhos_ativos(mundo):
                 return False
             
         return mundo.ident != "lobby" or mundo.abertura_porta >= 1.0
+
+    if mundo.ident == "sala_chefe":
+        estatua_x, estatua_y = POSICAO_ESTATUA
+        if estatua_x <= x < estatua_x + 3 and estatua_y <= y < estatua_y + 3:
+            return False
     
     # na matriz usamos [y][x], pois 'y' representa a linha e 'x' a coluna.
     if mundo.ident == "ala_oeste_a" and mundo.grade[y][x] == BAU_ABERTO:
@@ -108,14 +117,6 @@ def desenhar_mapa(tela, mundo, imagens):
             elif bloco == BAU_ABERTO:
                 _desenhar_bau_aberto(tela, x, y)
 
-    if mundo.ident == "ala_oeste_a":
-        for plataforma in mundo.plataformas:
-            plataforma.desenhar(tela, imagens["grama"])
-        x, y = mundo.botao
-        cor = (205, 170, 55) if mundo.botao_ativado else (170, 55, 45)
-        pygame.draw.rect(tela, (65, 65, 65), (x * TAMANHO_CELULA + 6, y * TAMANHO_CELULA + 6, 28, 28))
-        pygame.draw.rect(tela, cor, (x * TAMANHO_CELULA + 10, y * TAMANHO_CELULA + 10, 20, 20))
-
     if lobby:
         _desenhar_porta(tela, mundo.abertura_porta)
         return
@@ -124,8 +125,10 @@ def desenhar_mapa(tela, mundo, imagens):
     for (x, y), escada in mundo.escadas.items():
         tranca = escada.get("trancada")
         
-        if tranca in CHAVES_PORTAS:
-            desenhar_portao(tela, x, y, tranca, not porta_precisa_chave(escada))
+        if tranca == "chefe":
+            desenhar_portao(tela, x, y, "dourada", not porta_precisa_chave(escada, mundo))
+        elif tranca in CHAVES_PORTAS:
+            desenhar_portao(tela, x, y, tranca, not porta_precisa_chave(escada, mundo))
         elif covil:
             desenhar_portao(tela, x, y, "cobre", True)
         elif tranca == "espinhos" and _espinhos_ativos(mundo):
