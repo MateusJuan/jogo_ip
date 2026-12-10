@@ -98,6 +98,7 @@ class Jogador:
         self.movendo_neste_quadro = False
         self.tempo_animacao = 0.0
         self.tempo_respiracao = 0.0
+        self.passos_seguros = [(grade_x, grade_y)]
 
     def levar_dano(self, quantidade):
         # desconta vida caso o jogador não esteja invulnerável e ativa o tempo de proteção.
@@ -295,13 +296,8 @@ class Jogador:
             self.em_movimento = False
         else:
             self.levar_dano(0.5)
-            # Na Ala Oeste A, retorna ao inicio da passarela.
-            if mundo.ident == "ala_oeste_a":
-                destino_seguro = (14, 8)
-            else:
-                destino_seguro = self.passos_seguros[0]
+            destino_seguro = self.passos_seguros[-1]
             self.definir_posicao(destino_seguro[0], destino_seguro[1])
-            self.passos_seguros = [destino_seguro]
             self.tempo_parado = 1.0
             self.em_movimento = False
 

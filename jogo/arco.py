@@ -1,7 +1,7 @@
 import pygame
 import math
 
-from jogo.blocos import SOLIDOS
+from jogo.blocos import GALERIA_CHAO, SOLIDOS
 from jogo.configuracoes import TAMANHO_CELULA, TAMANHO_MAPA
 from jogo.lagarto import ferir_lagarto, retangulo_lagarto
 
@@ -61,7 +61,7 @@ class Projetil:
             if self._bateu_em_solido(mundo):
                 self.ativa = False
             else:
-                self._atingir_alvos(inimigos, jogador, chefe)
+                self._atingir_alvos(mundo, inimigos, jogador, chefe)
             indice += 1
         self.tempo_vida = max(0.0, self.tempo_vida - max(0.0, dt))
         if self.tempo_vida == 0:
@@ -69,7 +69,7 @@ class Projetil:
         elif self.quadros and self.tipo_dano != "fogo":
             self.tempo_animacao += max(0.0, dt)
 
-    def _atingir_alvos(self, inimigos, jogador, chefe):
+    def _atingir_alvos(self, mundo, inimigos, jogador, chefe):
         area = self.retangulo()
         if self.dono != "jogador":
             if jogador and not jogador.game_over:
@@ -78,6 +78,8 @@ class Projetil:
                 if area.colliderect(alvo):
                     jogador.levar_dano(self.dano)
                     self.ativa = False
+        elif self.tipo_dano == "flecha" and mundo is not None and self._atingir_olho(mundo, area):
+            return
         elif chefe and not chefe["morto"] and area.colliderect(retangulo_lagarto(chefe)):
             ferir_lagarto(chefe, self.dano, self.tipo_dano)
             self.ativa = False
@@ -98,6 +100,29 @@ class Projetil:
                         self.ativa = False
                         acertou = True
                 indice += 1
+
+    def _atingir_olho(self, mundo, area):
+        olhos = getattr(mundo, "olhos", None)
+        if not olhos:
+            return False
+
+        for (x, y), ativado in olhos.items():
+            alvo = pygame.Rect(
+                x * TAMANHO_CELULA + 4,
+                y * TAMANHO_CELULA + 4,
+                TAMANHO_CELULA - 8,
+                TAMANHO_CELULA - 8,
+            )
+            if area.colliderect(alvo):
+                self.ativa = False
+                if not ativado:
+                    olhos[(x, y)] = True
+                if not mundo.ponte_ativada and all(olhos.values()):
+                    for ponte_x in range(5, 13):
+                        mundo.grade[8][ponte_x] = GALERIA_CHAO
+                    mundo.ponte_ativada = True
+                return True
+        return False
 
     def desenhar(self, tela):
         if not self.ativa:

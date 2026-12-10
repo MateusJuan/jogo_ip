@@ -5,7 +5,8 @@ from .blocos import SOLIDOS
 from jogo.arte_portao import icone_chave
 from jogo.configuracoes import (
     ALTURA, FPS, LARGURA, SLOTS_INVENTARIO,
-    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,RAIO_VISAO_PADRAO, RAIO_VISAO_REDUZIDO, RAIO_VISAO_PARCIAL
+    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,
+    RAIO_VISAO_REDUZIDO, RAIO_VISAO_PARCIAL,
 )
 from jogo.jogador import Jogador
 from jogo.mundos import criar_mundos
@@ -105,7 +106,7 @@ class Aplicacao:
 
                 self._atualizar_combate(dt)
                 if not self.jogador.game_over:
-                    self._atualizar_botao_oeste(dt)
+                    self._atualizar_interruptores_oeste(dt)
                     self._verificar_escada()
             if self.jogador.game_over:
                 self._limpar_projeteis()
@@ -206,7 +207,7 @@ class Aplicacao:
         for inimigo in self.mundo.inimigos:
             inimigo.atualizar(dt, self.mundo)
             if not inimigo.morto and (inimigo.grade_x, inimigo.grade_y) == (self.jogador.grade_x, self.jogador.grade_y):
-                self.jogador.levar_dano(1.0)
+                self.jogador.levar_dano(0.5)
         self._verificar_derrota_chefe()
         chefe = self.mundo.chefe
         if chefe and not chefe["morto"] and not self.jogador.game_over:
@@ -271,18 +272,24 @@ class Aplicacao:
             texto_itens = ", ".join(itens) if itens else "vazio"
             self.mensagem_bau = f"Baú aberto! Você encontrou: {texto_itens}"
 
-    def _atualizar_botao_oeste(self, dt):
+    def _atualizar_interruptores_oeste(self, dt):
         mundo = self.mundo
         if mundo.ident != "ala_oeste_a":
             return
         if mundo.tempo_queda_bau > 0:
             mundo.tempo_queda_bau = max(0.0, mundo.tempo_queda_bau - dt)
+        if self.jogador.em_movimento:
+            return
+
         posicao = (self.jogador.grade_x, self.jogador.grade_y)
-        if not self.jogador.em_movimento and posicao == mundo.botao and not mundo.botao_ativado:
-            mundo.botao_ativado = True
+        if posicao in mundo.interruptores:
+            mundo.interruptores[posicao] = True
+
+        if all(mundo.interruptores.values()) and not mundo.bau_acorrentado_ativado:
+            mundo.bau_acorrentado_ativado = True
             mundo.tempo_queda_bau = 0.6
-            mundo.grade[8][2] = BAU_FECHADO
-            mundo.baus[(2, 8)] = ["Arco"]
+            mundo.grade[8][8] = BAU_FECHADO
+            mundo.baus[(8, 8)] = ["Arco"]
 
     def _verificar_escada(self):
         # troca de andar caso o personagem tenha parado exatamente sobre uma célula de escada.
@@ -718,12 +725,9 @@ class Aplicacao:
         self.tela.blit(sombra, (0, 0))
 
     def _obter_raio_visao(self):
-        # Exemplo: reduz o campo de visão no labirinto ou quando o jogador está com pouca vida
         if self.mundo.ident == "labirinto":
-            if self.mundo.visao_restaurada:
-                return RAIO_VISAO_PARCIAL
-            return RAIO_VISAO_REDUZIDO
-        return None       
+            return RAIO_VISAO_PARCIAL if self.mundo.visao_restaurada else RAIO_VISAO_REDUZIDO
+        return self.mundo.raio_visao
 
 def atualizar_inimigos(mundo):
     if not hasattr(mundo, "inimigos"):

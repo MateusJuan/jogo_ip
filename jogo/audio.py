@@ -12,6 +12,7 @@ IDENTIFICADORES_MAPAS = (
     "lobby",
     "salao",
     "labirinto",
+    "ala_oeste_b",
     "galeria",
     "ala_leste",
     "torre",

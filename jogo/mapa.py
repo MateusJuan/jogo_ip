@@ -1,6 +1,8 @@
 import pygame
 
 from jogo.arte_covil import desenhar_covil
+from jogo.arte_salao import desenhar_salao
+from jogo.arte_abismo import desenhar_abismo
 from jogo.arte_portao import desenhar_portao
 from jogo.blocos import BAU_FECHADO,BAU_ABERTO, BURACOS, IMAGENS, SOLIDOS
 from jogo.configuracoes import TAMANHO_CELULA, TAMANHO_MAPA
@@ -75,21 +77,23 @@ def desenhar_mapa(tela, mundo, imagens):
             if not lobby and not covil:
                 nome_imagem = IMAGENS[bloco]
                 if mundo.ident == "ala_oeste_a" and bloco in (BAU_FECHADO, BAU_ABERTO):
-                    nome_imagem = "grama"
+                    nome_imagem = "galeria_chao"
                 tela.blit(imagens[nome_imagem], (x * TAMANHO_CELULA, y * TAMANHO_CELULA))
             if bloco == BAU_FECHADO:
-                altura = round(160 * mundo.tempo_queda_bau / 0.6) if mundo.ident == "ala_oeste_a" else 0
+                altura = round(8 * TAMANHO_CELULA * mundo.tempo_queda_bau / 0.6) if mundo.ident == "ala_oeste_a" else 0
                 _desenhar_bau(tela, x, y, altura)
             elif bloco == BAU_ABERTO:
                 _desenhar_bau_aberto(tela, x, y)
 
+    if not lobby and not covil:
+        desenhar_abismo(tela, mundo)
+
     if mundo.ident == "ala_oeste_a":
-        for plataforma in mundo.plataformas:
-            plataforma.desenhar(tela, imagens["grama"])
-        x, y = mundo.botao
-        cor = (205, 170, 55) if mundo.botao_ativado else (170, 55, 45)
-        pygame.draw.rect(tela, (65, 65, 65), (x * TAMANHO_CELULA + 6, y * TAMANHO_CELULA + 6, 28, 28))
-        pygame.draw.rect(tela, cor, (x * TAMANHO_CELULA + 10, y * TAMANHO_CELULA + 10, 20, 20))
+        _desenhar_ala_oeste_a(tela, mundo)
+    elif mundo.ident == "ala_oeste_b":
+        _desenhar_olhos(tela, mundo)
+    elif mundo.ident == "salao":
+        desenhar_salao(tela)
 
     if lobby:
         _desenhar_porta(tela, mundo.abertura_porta)
@@ -107,6 +111,46 @@ def desenhar_mapa(tela, mundo, imagens):
             _desenhar_espinhos(tela, x, y)
         else:
             _desenhar_escada(tela, x, y, escada["sobe"])
+
+
+def _desenhar_ala_oeste_a(tela, mundo):
+    celula = TAMANHO_CELULA
+    for (x, y), pressionado in mundo.interruptores.items():
+        px, py = x * celula, y * celula
+        base = (52, 49, 43)
+        borda = (135, 114, 76) if pressionado else (91, 85, 69)
+        placa = (83, 112, 82) if pressionado else (103, 99, 82)
+        pygame.draw.rect(tela, base, (px + 4, py + 8, 32, 24))
+        pygame.draw.rect(tela, borda, (px + 4, py + 8, 32, 24), 2)
+        deslocamento = 3 if pressionado else 0
+        pygame.draw.rect(tela, placa, (px + 9, py + 12 + deslocamento, 22, 13))
+        pygame.draw.rect(tela, (48, 53, 46), (px + 9, py + 12 + deslocamento, 22, 13), 1)
+        for dx in (7, 33):
+            pygame.draw.rect(tela, (170, 140, 86), (px + dx - 1, py + 11, 3, 3))
+            pygame.draw.rect(tela, (170, 140, 86), (px + dx - 1, py + 27, 3, 3))
+
+    # O par de correntes mostra que o baú caiu do teto após ativar as duas placas.
+    if mundo.bau_acorrentado_ativado and mundo.grade[8][8] == BAU_FECHADO:
+        altura = round(8 * celula * mundo.tempo_queda_bau / 0.6)
+        topo_bau = 8 * celula - altura
+        px = 8 * celula
+        for x in (px + 5, px + celula - 5):
+            pygame.draw.line(tela, (55, 47, 36), (x, 0), (x, topo_bau + 4), 3)
+            for y in range(6, topo_bau, 10):
+                pygame.draw.rect(tela, (153, 119, 62), (x - 2, y, 5, 4), 1)
+
+
+def _desenhar_olhos(tela, mundo):
+    celula = TAMANHO_CELULA
+    for (x, y), ativado in mundo.olhos.items():
+        px, py = x * celula, y * celula
+        pygame.draw.ellipse(tela, (30, 31, 34), (px + 3, py + 7, 34, 26))
+        pygame.draw.ellipse(tela, (104, 99, 87), (px + 3, py + 7, 34, 26), 3)
+        pygame.draw.ellipse(tela, (203, 190, 155), (px + 8, py + 11, 24, 18))
+        iris = (76, 197, 190) if ativado else (187, 103, 48)
+        pygame.draw.circle(tela, iris, (px + 20, py + 20), 7)
+        pygame.draw.circle(tela, (24, 31, 34), (px + 20, py + 20), 3)
+        pygame.draw.circle(tela, (250, 231, 181), (px + 18, py + 18), 2)
 
 def _desenhar_escada(tela, x, y, sobe):
     # desenha visualmente os degraus da escada e uma seta indicando se sobe ou desce.
@@ -202,6 +246,7 @@ def _desenhar_porta(tela, abertura):
 def _desenhar_bau(tela, x, y, altura=0):
     # Bau fechado decorativo: madeira, ferragens douradas e fechadura.
     px, py = x * TAMANHO_CELULA, y * TAMANHO_CELULA
+    py -= altura
     detalhes = (
         ((27, 25, 31), (4, 30, 32, 6)),
         ((33, 24, 27), (4, 10, 32, 23)),

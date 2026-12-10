@@ -91,10 +91,20 @@ def _criar_entrada(grade):
     for y in range(altura):
         c = round(5 * y / altura)
         pygame.draw.line(arte, (12 + c, 22 + c, 28 + c), (0, y), (largura, y))
-    for _ in range(450):
-        x, y = sorte.randrange(largura), sorte.randrange(altura)
-        pygame.draw.line(arte, sorte.choice(((21, 34, 39), (13, 24, 30), (26, 39, 42))),
-                         (x, y), (x + sorte.randrange(2, 12), y))
+    # Camadas largas de corrente e sombra substituem o ruído pontilhado do abismo.
+    correntes = ((58, 91, 38, 24), (267, 133, 55, 33), (143, 264, 68, 31))
+    for cx, cy, rx, ry in correntes:
+        for camada, cor in enumerate(((26, 48, 58), (31, 59, 68), (20, 39, 51))):
+            margem = camada * 9
+            pygame.draw.ellipse(
+                arte, cor,
+                (cx - rx + margem, cy - ry + margem // 2,
+                 (rx - margem) * 2, (ry - margem // 2) * 2), 1,
+            )
+    pygame.draw.lines(arte, (25, 49, 59), False,
+                      ((5, 171), (70, 159), (127, 174), (188, 153), (330, 167)), 2)
+    pygame.draw.lines(arte, (19, 39, 50), False,
+                      ((8, 235), (79, 221), (146, 237), (208, 215), (334, 227)), 2)
 
     # Cantaria de contenção abaixo da passarela e destroços no fundo do abismo.
     for coluna, linha in ((2, 3), (13, 5), (12, 10), (2, 12), (12, 13), (4, 14)):
