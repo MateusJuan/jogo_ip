@@ -43,6 +43,7 @@ def criar_mundos():
     torre = _criar_torre()
     labirinto = _criar_labirinto()
     ala_leste = _criar_ala_leste()
+    sala_chefe = _criar_sala_chefe()
     return {
         lobby.ident: lobby,
         salao.ident: salao,
@@ -50,6 +51,7 @@ def criar_mundos():
         torre.ident: torre,
         labirinto.ident: labirinto,
         ala_leste.ident: ala_leste,
+        sala_chefe.ident: sala_chefe,
     }
 
 
@@ -168,6 +170,8 @@ def _criar_ala_leste():
     grade = _grade(SALAO_CHAO)
     _borda(grade, SALAO_PAREDE)
     escadas = _escada("oeste", "salao", 15, 8, False)
+    # Saída ao norte: leva à Sala do Chefe (penúltima sala), trancada com a Chave Dourada
+    escadas.update(_escada("norte", "sala_chefe", 8, 15, True, trancada="dourada"))
     mundo = Mundo("ala_leste", "Sala 5 - Covil do Lagarto", grade, escadas)
     mundo.chefe = criar_lagarto(8, 8)
     return mundo
@@ -230,4 +234,12 @@ def _criar_labirinto():
     lista_inimigos = [inimigos(4, 8), inimigos(4, 9)]
 
     return Mundo("labirinto", "Labirinto", grade, escadas, baus=baus, inimigos=lista_inimigos)
+def _criar_sala_chefe():
+    # cria a sala do chefe (penúltima): piso da torre, bordas fechadas e saída ao norte para a torre (sala final com altar).
+    grade = _grade(TORRE_CHAO)
+    _borda(grade, SALAO_PAREDE)
+    _preencher(grade, 1, 1, TAMANHO_MAPA - 2, TAMANHO_MAPA - 2, TORRE_CHAO)
+    escadas = _escada("norte", "torre", 8, 15, True)
+    return Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
+
 

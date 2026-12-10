@@ -26,7 +26,8 @@ class Jogador:
     def __init__(
         self, grade_x, grade_y, imagem, imagem_costas, caminhada_direita,
         caminhada_esquerda, caminhada_costas, caminhada_frente, respiracao_direita, respiracao_esquerda,
-        ataque_direita=None, ataque_esquerda=None, ataque_costas=None, ataque_frente=None
+        ataque_direita=None, ataque_esquerda=None, ataque_costas=None, ataque_frente=None,
+        ataque_cima=None
     ):
         # posição lógica na matriz (0 a 16).
         self.grade_x = grade_x
@@ -82,6 +83,7 @@ class Jogador:
         self.ataque_esquerda = ataque_esquerda or [self.imagem_esquerda]
         self.ataque_costas = ataque_costas
         self.ataque_frente = ataque_frente
+        self.ataque_cima = ataque_cima
         self.tempo_animacao_ataque = 0.0
 
     def definir_posicao(self, grade_x, grade_y):
@@ -182,8 +184,16 @@ class Jogador:
         if self.tempo_invulneravel <= 0 or int(self.tempo_invulneravel * 12) % 2 == 0:
             imagem = self.imagem if self.direcao_lateral == 1 else self.imagem_esquerda
             x = round(self.x)
+            y = round(self.y)
             dx, dy = self.direcao_olhar
-            if self.atacando and dx and self.item_selecionado == "Espada":
+            ataque_com_espada = self.atacando and self.item_selecionado == "Espada"
+            if ataque_com_espada and dy < 0 and self.ataque_cima:
+                quadros = self.ataque_cima
+                progresso = self.tempo_animacao_ataque / self.duracao_cooldown
+                indice = min(int(progresso * len(quadros)), len(quadros) - 1)
+                imagem = quadros[indice]
+                y -= imagem.get_height() - TAMANHO_CELULA
+            elif ataque_com_espada and dx:
                 quadros = self.ataque_direita if dx > 0 else self.ataque_esquerda
                 progresso = self.tempo_animacao_ataque / self.duracao_cooldown
                 indice = min(int(progresso * len(quadros)), len(quadros) - 1)
@@ -210,9 +220,9 @@ class Jogador:
                     quadros = self.respiracao_esquerda
                 imagem = quadros[int(self.tempo_respiracao * 8) % len(quadros)]
 
-            tela.blit(imagem, (x, round(self.y)))
+            tela.blit(imagem, (x, y))
 
-            if self.atacando and dy and self.item_selecionado == "Espada":
+            if ataque_com_espada and dy and not (dy < 0 and self.ataque_cima):
                 img_espada = self.ataque_costas if dy < 0 else self.ataque_frente
                 if img_espada is not None:
                     tela.blit(img_espada, (round(self.x), round(self.y + dy * TAMANHO_CELULA)))
