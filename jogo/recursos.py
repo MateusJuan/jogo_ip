@@ -122,6 +122,3 @@ def carregar_imagens():
         "ataque_costas": pygame.transform.rotate(espada_base, 90),
         "Arco": Arco,
     }
-
-
-

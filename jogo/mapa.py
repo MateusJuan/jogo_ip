@@ -108,6 +108,14 @@ def desenhar_mapa(tela, mundo, imagens):
             elif bloco == BAU_ABERTO:
                 _desenhar_bau_aberto(tela, x, y)
 
+    if mundo.ident == "ala_oeste_a":
+        for plataforma in mundo.plataformas:
+            plataforma.desenhar(tela, imagens["grama"])
+        x, y = mundo.botao
+        cor = (205, 170, 55) if mundo.botao_ativado else (170, 55, 45)
+        pygame.draw.rect(tela, (65, 65, 65), (x * TAMANHO_CELULA + 6, y * TAMANHO_CELULA + 6, 28, 28))
+        pygame.draw.rect(tela, cor, (x * TAMANHO_CELULA + 10, y * TAMANHO_CELULA + 10, 20, 20))
+
     if lobby:
         _desenhar_porta(tela, mundo.abertura_porta)
         return
