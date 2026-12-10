@@ -102,6 +102,8 @@ class PlataformaVertical(Plataforma):
         super().__init__(x, 8, 1, 1, x, x, direcao, intervalo_passo, 0)
 
     def atualizar(self, dt, jogador):
+        if getattr(self, "travada", False):
+            return
         self.tempo_passo += dt
         while self.tempo_passo >= self.intervalo_passo:
             self.tempo_passo -= self.intervalo_passo

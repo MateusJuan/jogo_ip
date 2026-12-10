@@ -288,6 +288,10 @@ class Aplicacao:
         if all(mundo.interruptores.values()) and not mundo.bau_acorrentado_ativado:
             mundo.bau_acorrentado_ativado = True
             mundo.tempo_queda_bau = 0.6
+            for plataforma in mundo.plataformas:
+                plataforma.y = 8
+                plataforma.tempo_passo = 0.0
+                plataforma.travada = True
             mundo.grade[8][8] = BAU_FECHADO
             mundo.baus[(8, 8)] = ["Arco"]
 

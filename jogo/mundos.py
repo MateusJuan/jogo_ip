@@ -15,7 +15,7 @@ from jogo.blocos import (
 )
 from jogo.configuracoes import TAMANHO_MAPA
 from jogo.inimigos import inimigos
-from jogo.plataformas import Plataforma
+from jogo.plataformas import Plataforma, PlataformaVertical
 from jogo.lagarto import criar_lagarto
 
 
@@ -247,10 +247,14 @@ def _criar_sala_chefe():
 def _criar_ala_oeste_a():
     grade = _grade(GALERIA_BURACO)
     _borda(grade, GALERIA_PAREDE)
-    _preencher(grade, 1, 8, TAMANHO_MAPA - 2, 8, GALERIA_CHAO)
+    _preencher(grade, 1, 7, 2, 9, GRAMA)
+    _preencher(grade, 14, 7, 15, 9, GRAMA)
+    grade[8][3] = GRAMA
+    plataformas = [PlataformaVertical(x, -1 if x % 2 == 0 else 1)
+                   for x in range(4, 14)]
     escadas = _escada("leste", "salao", 1, 8, False)
     escadas.update(_escada("oeste", "ala_oeste_b", 15, 8, True))
-    mundo = Mundo("ala_oeste_a", "Ala Oeste A", grade, escadas)
+    mundo = Mundo("ala_oeste_a", "Ala Oeste A", grade, escadas, plataformas=plataformas)
     mundo.interruptores = {(2, 8): False, (TAMANHO_MAPA - 3, 8): False}
     mundo.bau_acorrentado_ativado = False
     mundo.tempo_queda_bau = 0.0

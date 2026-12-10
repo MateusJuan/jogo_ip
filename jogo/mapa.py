@@ -75,25 +75,37 @@ def desenhar_mapa(tela, mundo, imagens):
     for y, linha in enumerate(mundo.grade):
         for x, bloco in enumerate(linha):
             if not lobby and not covil:
-                nome_imagem = IMAGENS[bloco]
-                if mundo.ident == "ala_oeste_a" and bloco in (BAU_FECHADO, BAU_ABERTO):
-                    nome_imagem = "galeria_chao"
+                nome_imagem = (
+                    "galeria_chao"
+                    if mundo.ident == "ala_oeste_a" and bloco in (BAU_FECHADO, BAU_ABERTO)
+                    else IMAGENS[bloco]
+                )
                 tela.blit(imagens[nome_imagem], (x * TAMANHO_CELULA, y * TAMANHO_CELULA))
-            if bloco == BAU_FECHADO:
-                altura = round(8 * TAMANHO_CELULA * mundo.tempo_queda_bau / 0.6) if mundo.ident == "ala_oeste_a" else 0
-                _desenhar_bau(tela, x, y, altura)
-            elif bloco == BAU_ABERTO:
-                _desenhar_bau_aberto(tela, x, y)
 
     if not lobby and not covil:
         desenhar_abismo(tela, mundo)
 
     if mundo.ident == "ala_oeste_a":
+        bloco_plataforma = imagens["grama"]
+        for plataforma in mundo.plataformas:
+            plataforma.desenhar(tela, bloco_plataforma)
         _desenhar_ala_oeste_a(tela, mundo)
     elif mundo.ident == "ala_oeste_b":
         _desenhar_olhos(tela, mundo)
     elif mundo.ident == "salao":
         desenhar_salao(tela)
+
+    # Desenha os baús após os pisos e plataformas para que não sejam cobertos.
+    for y, linha in enumerate(mundo.grade):
+        for x, bloco in enumerate(linha):
+            if bloco == BAU_FECHADO:
+                altura = (
+                    round(8 * TAMANHO_CELULA * mundo.tempo_queda_bau / 0.6)
+                    if mundo.ident == "ala_oeste_a" else 0
+                )
+                _desenhar_bau(tela, x, y, altura)
+            elif bloco == BAU_ABERTO:
+                _desenhar_bau_aberto(tela, x, y)
 
     if lobby:
         _desenhar_porta(tela, mundo.abertura_porta)
@@ -129,7 +141,6 @@ def _desenhar_ala_oeste_a(tela, mundo):
             pygame.draw.rect(tela, (170, 140, 86), (px + dx - 1, py + 11, 3, 3))
             pygame.draw.rect(tela, (170, 140, 86), (px + dx - 1, py + 27, 3, 3))
 
-    # O par de correntes mostra que o baú caiu do teto após ativar as duas placas.
     if mundo.bau_acorrentado_ativado and mundo.grade[8][8] == BAU_FECHADO:
         altura = round(8 * celula * mundo.tempo_queda_bau / 0.6)
         topo_bau = 8 * celula - altura
