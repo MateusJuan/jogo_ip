@@ -4,6 +4,7 @@ import math
 from jogo.blocos import GALERIA_CHAO, SOLIDOS
 from jogo.configuracoes import TAMANHO_CELULA, TAMANHO_MAPA
 from jogo.lagarto import ferir_lagarto, retangulo_lagarto
+from jogo.chefao import POSICAO_ESTATUA, acertar_olho, obter_olho_atingido
 
 
 class Projetil:
@@ -42,6 +43,14 @@ class Projetil:
             return True
         if mundo is None:
             return False
+        if mundo.ident == "sala_chefe":
+            x, y = POSICAO_ESTATUA
+            corpo_chefao = pygame.Rect(
+                x * TAMANHO_CELULA, y * TAMANHO_CELULA,
+                3 * TAMANHO_CELULA, 3 * TAMANHO_CELULA,
+            )
+            if corpo_chefao.collidepoint(round(self.x), round(self.y)):
+                return not (self.dono == "jogador" and self.tipo_dano == "flecha")
         return mundo.grade[linha][coluna] in SOLIDOS
 
     def atualizar(self, dt, mundo=None, inimigos=None, jogador=False, chefe=False):
@@ -78,6 +87,14 @@ class Projetil:
                 if area.colliderect(alvo):
                     jogador.levar_dano(self.dano)
                     self.ativa = False
+        elif self.tipo_dano == "flecha" and mundo is not None and mundo.ident == "sala_chefe":
+            posicao_olho = obter_olho_atingido(area)
+            if posicao_olho is not None:
+                acertar_olho(mundo.chefe, posicao_olho)
+            # A estÃ¡tua sÃ³ recebe dano pelos quadrados dos olhos.
+            if retangulo_lagarto(chefe).colliderect(area):
+                self.ativa = False
+            return
         elif self.tipo_dano == "flecha" and mundo is not None and self._atingir_olho(mundo, area):
             return
         elif chefe and not chefe["morto"] and area.colliderect(retangulo_lagarto(chefe)):

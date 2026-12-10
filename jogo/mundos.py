@@ -17,6 +17,7 @@ from jogo.configuracoes import TAMANHO_MAPA
 from jogo.inimigos import inimigos
 from jogo.plataformas import Plataforma, PlataformaVertical
 from jogo.lagarto import criar_lagarto
+from jogo.chefao import criar_chefao
 
 
 class Mundo:
@@ -138,7 +139,7 @@ def _criar_salao():
     escadas.update(_escada("sul", "lobby", 8, 1, False))
 
     # Porta Norte: Trancada por fechadura dourada
-    escadas.update(_escada("norte", "torre", 8, 15, True, trancada="dourada"))
+    escadas.update(_escada("norte", "sala_chefe", 8, 15, True, trancada="dourada"))
     
     # Porta Leste: Trancada por fechadura de prata
     escadas.update(_escada("leste", "ala_leste", 1, 8, True, trancada="prata"))
@@ -173,6 +174,8 @@ def _criar_ala_leste():
     grade = _grade(SALAO_CHAO)
     _borda(grade, SALAO_PAREDE)
     escadas = _escada("oeste", "salao", 15, 8, False)
+    # Saída ao norte: leva à Sala do Chefe (penúltima sala), trancada com a Chave Dourada
+    escadas.update(_escada("norte", "sala_chefe", 8, 15, True, trancada="dourada"))
     mundo = Mundo("ala_leste", "Sala 5 - Covil do Lagarto", grade, escadas)
     mundo.chefe = criar_lagarto(8, 8)
     return mundo
@@ -184,7 +187,7 @@ def _criar_torre():
     _preencher(grade, 7, 2, 9, 3, TORRE_ALTAR)
     for x, y in ((3, 4), (13, 4), (3, 9), (13, 9), (4, 13), (12, 13)):
         grade[y][x] = TORRE_PILAR
-    escadas = _escada("sul", "salao", 8, 1, False)
+    escadas = _escada("sul", "sala_chefe", 8, 1, False)
     return Mundo("torre", "Andar 3 - Torre", grade, escadas)
 
 def _criar_ala_oeste_b():
@@ -240,9 +243,11 @@ def _criar_sala_chefe():
     grade = _grade(TORRE_CHAO)
     _borda(grade, SALAO_PAREDE)
     _preencher(grade, 1, 1, TAMANHO_MAPA - 2, TAMANHO_MAPA - 2, TORRE_CHAO)
-    escadas = _escada("norte", "torre", 8, 15, True)
-    return Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
-
+    escadas = _escada("sul", "salao", 8, 1, False)
+    escadas.update(_escada("norte", "torre", 8, 15, True, trancada="chefe"))
+    mundo = Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
+    mundo.chefe = criar_chefao()
+    return mundo
 
 def _criar_ala_oeste_a():
     grade = _grade(GALERIA_BURACO)

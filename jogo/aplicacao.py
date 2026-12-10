@@ -21,6 +21,7 @@ from jogo.inimigos import inimigos
 from jogo.audio import TrilhaSonora
 from jogo.arco import Projetil
 from jogo.lagarto import atualizar_lagarto, desenhar_lagarto, retangulo_lagarto
+from jogo.chefao import atualizar_chefao, desenhar_chefao
 
 
 TECLAS_MOVIMENTO = (
@@ -196,6 +197,11 @@ class Aplicacao:
     def _verificar_derrota_chefe(self):
         chefe = self.mundo.chefe
         if chefe and chefe["morto"] and not chefe["recompensa_criada"]:
+            if chefe.get("tipo") == "chefao":
+                chefe["recompensa_criada"] = True
+                self.mensagem_bau = "Chefão derrotado! A passagem para o andar 3 foi aberta."
+                self.tempo_mensage = 4.0
+                return
             self._limpar_projeteis()
             self.mundo.grade[8][12] = BAU_FECHADO
             self.mundo.baus[(12, 8)] = ["Chave Dourada"]
@@ -210,14 +216,17 @@ class Aplicacao:
                 self.jogador.levar_dano(0.5)
         self._verificar_derrota_chefe()
         chefe = self.mundo.chefe
-        if chefe and not chefe["morto"] and not self.jogador.game_over:
-            for x, y, direcao in atualizar_lagarto(chefe, dt, self.jogador):
-                self.flechas.append(Projetil(x, y, direcao, dano=0.5, velocidade=240.0,
-                                            dono="lagarto", tipo_dano="fogo", tempo_vida=3.0))
-            jogador_area = pygame.Rect(round(self.jogador.x), round(self.jogador.y),
-                                       TAMANHO_CELULA, TAMANHO_CELULA)
-            if jogador_area.colliderect(retangulo_lagarto(chefe)):
-                self.jogador.levar_dano(0.5)
+        if chefe and not self.jogador.game_over:
+            if chefe.get("tipo") == "chefao":
+                atualizar_chefao(chefe, dt, self.jogador)
+            elif not chefe["morto"]:
+                for x, y, direcao in atualizar_lagarto(chefe, dt, self.jogador):
+                    self.flechas.append(Projetil(x, y, direcao, dano=0.5, velocidade=240.0,
+                                                dono="lagarto", tipo_dano="fogo", tempo_vida=3.0))
+                jogador_area = pygame.Rect(round(self.jogador.x), round(self.jogador.y),
+                                           TAMANHO_CELULA, TAMANHO_CELULA)
+                if jogador_area.colliderect(retangulo_lagarto(chefe)):
+                    self.jogador.levar_dano(0.5)
         for projetil in self.flechas:
             if not self.jogador.game_over:
                 projetil.atualizar(dt, self.mundo, self.mundo.inimigos, self.jogador, chefe)
@@ -303,7 +312,7 @@ class Aplicacao:
         if posicao not in self.mundo.escadas:
             return
         escada = self.mundo.escadas[posicao]
-        if porta_precisa_chave(escada):
+        if porta_precisa_chave(escada, self.mundo):
             return
         destino = self.mundos.get(escada["destino"])
         if destino is None:
@@ -341,7 +350,10 @@ class Aplicacao:
         self.cena.fill((0, 0, 0))
         desenhar_mapa(self.cena, self.mundo, self.imagens)
         if self.mundo.chefe:
-            desenhar_lagarto(self.cena, self.mundo.chefe, self.imagens)
+            if self.mundo.chefe.get("tipo") == "chefao":
+                desenhar_chefao(self.cena, self.mundo.chefe, self.imagens)
+            else:
+                desenhar_lagarto(self.cena, self.mundo.chefe, self.imagens)
         for inimigo in self.mundo.inimigos:
             inimigo.desenhar(self.cena, self.imagens["esqueleto"])
         self.jogador.desenhar(self.cena)
@@ -553,6 +565,32 @@ class Aplicacao:
         chefe = self.mundo.chefe
         if not chefe or chefe["morto"]:
             return
+        if chefe.get("tipo") == "chefao":
+            etapas = (("Estágio 1 • olhos verdes", (132, 227, 97)),
+                      ("Estágio 2 • olhos laranja", (255, 171, 69)),
+                      ("Estágio 3 • olhos vermelhos", (255, 91, 91)))
+            fase, cor = etapas[chefe["estagio"]]
+            mensagem = "Acerte os dois olhos com flechas"
+            painel = pygame.Rect(0, 0, 374, 84)
+            painel.midbottom = (LARGURA // 2, ALTURA - 24)
+            pygame.draw.rect(self.tela, (19, 21, 27), painel.move(0, 4))
+            pygame.draw.rect(self.tela, (29, 30, 36), painel)
+            pygame.draw.rect(self.tela, (111, 85, 65), painel, 2)
+            titulo = renderizar_texto(self.fonte_tutorial_rotulo, "CHEFÃO", (238, 222, 182))
+            estado = renderizar_texto(self.fonte_tutorial_rotulo, fase, cor)
+            dica = renderizar_texto(self.fonte_tutorial_rotulo, mensagem, (238, 222, 182))
+            self.tela.blit(titulo, (painel.left + 16, painel.top + 8))
+            self.tela.blit(estado, estado.get_rect(topright=(painel.right - 16, painel.top + 8)))
+            self.tela.blit(dica, dica.get_rect(center=(painel.centerx, painel.bottom - 20)))
+            largura = (painel.width - 32) // chefe["vida_max"]
+            for indice in range(chefe["vida_max"]):
+                cor_vida = (cor[0] // 3, cor[1] // 3, cor[2] // 3)
+                if indice < chefe["vida"]:
+                    cor_vida = cor
+                pygame.draw.rect(self.tela, cor_vida,
+                                 (painel.left + 16 + indice * largura, painel.top + 32,
+                                  largura - 3, 9))
+            return
         fases = {
             "preparacao": ("Preparando", "Saia da linha de fogo", (246, 186, 100)),
             "ataque": ("Rajada", "Desvie das chamas", (255, 149, 101)),
@@ -570,7 +608,8 @@ class Aplicacao:
             for y in (painel.top, painel.bottom - 6):
                 pygame.draw.rect(self.tela, (164, 119, 73), (x, y, 6, 6))
 
-        titulo = renderizar_texto(self.fonte_tutorial_rotulo, "LAGARTO", (238, 222, 182))
+        nome_chefe = "CHEFÃO" if chefe.get("tipo") == "chefao" else "LAGARTO"
+        titulo = renderizar_texto(self.fonte_tutorial_rotulo, nome_chefe, (238, 222, 182))
         estado = renderizar_texto(self.fonte_tutorial_rotulo, fase, cor)
         self.tela.blit(titulo, (painel.left + 16, painel.top + 10))
         self.tela.blit(estado, estado.get_rect(topright=(painel.right - 16, painel.top + 10)))
