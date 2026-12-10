@@ -84,6 +84,7 @@ class Aplicacao:
             ataque_costas=self.imagens["ataque_costas"],
             ataque_frente=self.imagens["espada"],
             ataque_cima=self.imagens["ataque_cima"],
+            ataque_baixo=self.imagens["ataque_baixo"],
         )
 
     def executar(self):

@@ -155,6 +155,9 @@ def carregar_imagens():
         "ataque_cima": _carregar_animacao_piskel(
             "movimento_jogador/ataque_cima.png", 4, 2, altura_em_celulas=2
         ),
+        "ataque_baixo": _carregar_animacao_piskel(
+            "movimento_jogador/ataque_baixo.png", 3, 2, altura_em_celulas=2
+        ),
         "ataque_costas": pygame.transform.rotate(espada_base, 90),
         "Arco": Arco,
     }

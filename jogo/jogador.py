@@ -27,7 +27,7 @@ class Jogador:
         self, grade_x, grade_y, imagem, imagem_costas, caminhada_direita,
         caminhada_esquerda, caminhada_costas, caminhada_frente, respiracao_direita, respiracao_esquerda,
         ataque_direita=None, ataque_esquerda=None, ataque_costas=None, ataque_frente=None,
-        ataque_cima=None
+        ataque_cima=None, ataque_baixo=None
     ):
         # posição lógica na matriz (0 a 16).
         self.grade_x = grade_x
@@ -84,6 +84,7 @@ class Jogador:
         self.ataque_costas = ataque_costas
         self.ataque_frente = ataque_frente
         self.ataque_cima = ataque_cima or []
+        self.ataque_baixo = ataque_baixo or []
         self.tempo_animacao_ataque = 0.0
 
     def definir_posicao(self, grade_x, grade_y):
@@ -198,6 +199,16 @@ class Jogador:
                 indice = min(int(progresso * len(quadros)), len(quadros) - 1)
                 imagem = quadros[indice]
                 y -= imagem.get_height() - TAMANHO_CELULA
+            elif (
+                self.atacando
+                and dy > 0
+                and self.item_selecionado == "Espada"
+                and self.ataque_baixo
+            ):
+                quadros = self.ataque_baixo
+                progresso = self.tempo_animacao_ataque / self.duracao_cooldown
+                indice = min(int(progresso * len(quadros)), len(quadros) - 1)
+                imagem = quadros[indice]
             elif self.atacando and dx and self.item_selecionado == "Espada":
                 quadros = self.ataque_direita if dx > 0 else self.ataque_esquerda
                 progresso = self.tempo_animacao_ataque / self.duracao_cooldown
@@ -231,7 +242,8 @@ class Jogador:
                 self.atacando
                 and dy
                 and self.item_selecionado == "Espada"
-                and (dy > 0 or not self.ataque_cima)
+                and ((dy > 0 and not self.ataque_baixo)
+                     or (dy < 0 and not self.ataque_cima))
             ):
                 img_espada = self.ataque_costas if dy < 0 else self.ataque_frente
                 if img_espada is not None:
