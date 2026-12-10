@@ -137,7 +137,7 @@ def _criar_salao():
     escadas.update(_escada("sul", "lobby", 8, 1, False))
 
     # Porta Norte: Trancada por fechadura dourada
-    escadas.update(_escada("norte", "torre", 8, 15, True, trancada="dourada"))
+    escadas.update(_escada("norte", "sala_chefe", 8, 15, True, trancada="dourada"))
     
     # Porta Leste: Trancada por fechadura de prata
     escadas.update(_escada("leste", "ala_leste", 1, 8, True, trancada="prata"))
@@ -185,7 +185,7 @@ def _criar_torre():
     _preencher(grade, 7, 2, 9, 3, TORRE_ALTAR)
     for x, y in ((3, 4), (13, 4), (3, 9), (13, 9), (4, 13), (12, 13)):
         grade[y][x] = TORRE_PILAR
-    escadas = _escada("sul", "salao", 8, 1, False)
+    escadas = _escada("sul", "sala_chefe", 8, 1, False)
     return Mundo("torre", "Andar 3 - Torre", grade, escadas)
 
 def _criar_labirinto():
@@ -236,13 +236,6 @@ def _criar_labirinto():
     lista_inimigos = [inimigos(4, 8), inimigos(4, 9)]
 
     return Mundo("labirinto", "Labirinto", grade, escadas, baus=baus, inimigos=lista_inimigos)
-def _criar_sala_chefe():
-    # cria a sala do chefe (penúltima): piso da torre, bordas fechadas e saída ao norte para a torre (sala final com altar).
-    grade = _grade(TORRE_CHAO)
-    _borda(grade, SALAO_PAREDE)
-    _preencher(grade, 1, 1, TAMANHO_MAPA - 2, TAMANHO_MAPA - 2, TORRE_CHAO)
-    escadas = _escada("norte", "torre", 8, 15, True)
-    return Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
 
 
 def _criar_sala_chefe():
@@ -250,7 +243,9 @@ def _criar_sala_chefe():
     grade = _grade(TORRE_CHAO)
     _borda(grade, SALAO_PAREDE)
     _preencher(grade, 1, 1, TAMANHO_MAPA - 2, TAMANHO_MAPA - 2, TORRE_CHAO)
-    escadas = _escada("norte", "torre", 8, 15, True)
+    escadas = {}
+    escadas.update(_escada("sul", "salao", 8, 1, False))
+    escadas.update(_escada("norte", "torre", 8, 15, True))
     return Mundo("sala_chefe", "Sala do Chefe", grade, escadas)
 
 
