@@ -95,3 +95,23 @@ class Plataforma:
                 px = (self.x + coluna) * TAMANHO_CELULA
                 py = (self.y + linha) * TAMANHO_CELULA
                 tela.blit(imagem_chao, (px, py))
+
+class PlataformaVertical(Plataforma):
+    # Uma célula de grama que oscila entre as linhas 6 e 10.
+    def __init__(self, x, direcao, intervalo_passo=0.85):
+        super().__init__(x, 8, 1, 1, x, x, direcao, intervalo_passo, 0)
+
+    def atualizar(self, dt, jogador):
+        self.tempo_passo += dt
+        while self.tempo_passo >= self.intervalo_passo:
+            self.tempo_passo -= self.intervalo_passo
+            if not 6 <= self.y + self.direcao <= 10:
+                self.direcao = -self.direcao
+            dy = self.direcao
+            # Quem está parado sobre a plataforma acompanha seu movimento.
+            if jogador is not None and not jogador.em_movimento:
+                if self.contem(jogador.grade_x, jogador.grade_y):
+                    jogador.grade_y += dy
+                    jogador.destino_y += dy
+                    jogador.y += dy * TAMANHO_CELULA
+            self.y += dy

@@ -1,5 +1,7 @@
 # caminho da pasta onde ficam as imagens (.png) do jogo.
-PASTA_ASSETS = "assets"
+from pathlib import Path
+
+PASTA_ASSETS = str(Path(__file__).resolve().parent.parent / "assets")
 
 # dimensões da grade e da janela:
 # cada célula tem 40x40 pixels e o mapa é uma matriz 17x17 (680x680 pixels).
@@ -26,3 +28,4 @@ TITULO = "Lost Ruins: Hords of Doom"
 
 RAIO_VISAO_PADRAO = 220  # em pixels na tela
 RAIO_VISAO_REDUZIDO = 150
+RAIO_VISAO_PARCIAL = 320

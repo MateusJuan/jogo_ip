@@ -74,7 +74,7 @@ def atualizar_lagarto(lagarto, dt, jogador):
 def ferir_lagarto(lagarto, quantidade, tipo_dano):
     if lagarto["morto"]:
         return False
-    if lagarto["estado"] != "cooldown" or tipo_dano != "espada":
+    if lagarto["estado"] != "cooldown" or tipo_dano not in ("espada", "flecha"):
         lagarto["tempo_bloqueio"] = 0.35
         return False
     if lagarto["tempo_invulneravel"] > 0:

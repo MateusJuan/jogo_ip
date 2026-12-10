@@ -5,7 +5,7 @@ from .blocos import SOLIDOS
 from jogo.arte_portao import icone_chave
 from jogo.configuracoes import (
     ALTURA, FPS, LARGURA, SLOTS_INVENTARIO,
-    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,RAIO_VISAO_PADRAO, RAIO_VISAO_REDUZIDO,
+    TAMANHO_CELULA, TAMANHO_MAPA, TITULO, ZOOM_CAMERA,RAIO_VISAO_PADRAO, RAIO_VISAO_REDUZIDO, RAIO_VISAO_PARCIAL
 )
 from jogo.jogador import Jogador
 from jogo.mundos import criar_mundos
@@ -105,6 +105,7 @@ class Aplicacao:
 
                 self._atualizar_combate(dt)
                 if not self.jogador.game_over:
+                    self._atualizar_botao_oeste(dt)
                     self._verificar_escada()
             if self.jogador.game_over:
                 self._limpar_projeteis()
@@ -179,7 +180,9 @@ class Aplicacao:
 
                 elif evento.key == pygame.K_SPACE:
                     if self.jogador.item_selecionado == "Arco":
-                        self.jogador.atacar_arco(self.flechas)
+                        self.jogador.atacar_arco(
+                            self.flechas,
+                            quadros_animacao=self.imagens["flecha_animacao"],)
                     elif self.jogador.item_selecionado == "Espada":
                         self.jogador.ataque(self.mundo.inimigos, self.mundo.chefe)
                         self._verificar_derrota_chefe()
@@ -268,6 +271,19 @@ class Aplicacao:
             texto_itens = ", ".join(itens) if itens else "vazio"
             self.mensagem_bau = f"Baú aberto! Você encontrou: {texto_itens}"
 
+    def _atualizar_botao_oeste(self, dt):
+        mundo = self.mundo
+        if mundo.ident != "ala_oeste_a":
+            return
+        if mundo.tempo_queda_bau > 0:
+            mundo.tempo_queda_bau = max(0.0, mundo.tempo_queda_bau - dt)
+        posicao = (self.jogador.grade_x, self.jogador.grade_y)
+        if not self.jogador.em_movimento and posicao == mundo.botao and not mundo.botao_ativado:
+            mundo.botao_ativado = True
+            mundo.tempo_queda_bau = 0.6
+            mundo.grade[8][2] = BAU_FECHADO
+            mundo.baus[(2, 8)] = ["Arco"]
+
     def _verificar_escada(self):
         # troca de andar caso o personagem tenha parado exatamente sobre uma célula de escada.
         if self.jogador.em_movimento:
@@ -330,7 +346,11 @@ class Aplicacao:
         pygame.transform.scale(
             self.cena.subsurface(self.camera), self.tela.get_size(), self.tela
         )
+        
+        # Modificação feita para rodar as animações no MacOS
+        self.tela.fill((0, 0, 0, 255), special_flags=pygame.BLEND_RGBA_MAX)   
         self._desenhar_campo_de_visao(self._obter_raio_visao())
+       
         self._desenhar_nome()
         self._desenhar_vida()
         self._desenhar_contador_inimigos()
@@ -699,7 +719,9 @@ class Aplicacao:
 
     def _obter_raio_visao(self):
         # Exemplo: reduz o campo de visão no labirinto ou quando o jogador está com pouca vida
-        if self.mundo.ident == "labirinto" and not self.mundo.visao_restaurada:
+        if self.mundo.ident == "labirinto":
+            if self.mundo.visao_restaurada:
+                return RAIO_VISAO_PARCIAL
             return RAIO_VISAO_REDUZIDO
         return None       
 

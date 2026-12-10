@@ -83,7 +83,6 @@ class Jogador:
         self.ataque_esquerda = ataque_esquerda or [self.imagem_esquerda]
         self.ataque_costas = ataque_costas
         self.ataque_frente = ataque_frente
-        self.ataque_cima = ataque_cima
         self.tempo_animacao_ataque = 0.0
 
     def definir_posicao(self, grade_x, grade_y):
@@ -186,14 +185,7 @@ class Jogador:
             x = round(self.x)
             y = round(self.y)
             dx, dy = self.direcao_olhar
-            ataque_com_espada = self.atacando and self.item_selecionado == "Espada"
-            if ataque_com_espada and dy < 0 and self.ataque_cima:
-                quadros = self.ataque_cima
-                progresso = self.tempo_animacao_ataque / self.duracao_cooldown
-                indice = min(int(progresso * len(quadros)), len(quadros) - 1)
-                imagem = quadros[indice]
-                y -= imagem.get_height() - TAMANHO_CELULA
-            elif ataque_com_espada and dx:
+            if self.atacando and dx and self.item_selecionado == "Espada":
                 quadros = self.ataque_direita if dx > 0 else self.ataque_esquerda
                 progresso = self.tempo_animacao_ataque / self.duracao_cooldown
                 indice = min(int(progresso * len(quadros)), len(quadros) - 1)
@@ -222,7 +214,7 @@ class Jogador:
 
             tela.blit(imagem, (x, y))
 
-            if ataque_com_espada and dy and not (dy < 0 and self.ataque_cima):
+            if self.atacando and dy and self.item_selecionado == "Espada":
                 img_espada = self.ataque_costas if dy < 0 else self.ataque_frente
                 if img_espada is not None:
                     tela.blit(img_espada, (round(self.x), round(self.y + dy * TAMANHO_CELULA)))
@@ -286,11 +278,11 @@ class Jogador:
             self.em_movimento = False
         else:
             self.levar_dano(0.5)
-            #corrigido bug de ficar parado no ar quando cai da plataforma.
-            '''if len(self.passos_seguros) >= 2:
-                destino_seguro = self.passos_seguros[-2]
-            else:'''
-            destino_seguro = self.passos_seguros[0]
+            # Na Ala Oeste A, retorna ao inicio da passarela.
+            if mundo.ident == "ala_oeste_a":
+                destino_seguro = (14, 8)
+            else:
+                destino_seguro = self.passos_seguros[0]
             self.definir_posicao(destino_seguro[0], destino_seguro[1])
             self.passos_seguros = [destino_seguro]
             self.tempo_parado = 1.0
@@ -356,7 +348,7 @@ class Jogador:
         if chefe and not chefe["morto"] and area_ataque.colliderect(retangulo_lagarto(chefe)):
             ferir_lagarto(chefe, 1, "espada")
 
-    def atacar_arco(self, flechas):
+    def atacar_arco(self, flechas, quadros_animacao=None):
         # dispara uma flecha na direção do olhar caso o item selecionado seja "Arco".
         if (
             self.item_selecionado != "Arco"
@@ -376,6 +368,7 @@ class Jogador:
             direcao=self.direcao_olhar,
             dano=1,
             velocidade=450.0,
+            quadros=quadros_animacao,
         )
         flechas.append(nova_flecha)
         return True
