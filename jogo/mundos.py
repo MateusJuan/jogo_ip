@@ -174,8 +174,6 @@ def _criar_ala_leste():
     grade = _grade(SALAO_CHAO)
     _borda(grade, SALAO_PAREDE)
     escadas = _escada("oeste", "salao", 15, 8, False)
-    # Saída ao norte: leva à Sala do Chefe (penúltima sala), trancada com a Chave Dourada
-    escadas.update(_escada("norte", "sala_chefe", 8, 15, True, trancada="dourada"))
     mundo = Mundo("ala_leste", "Sala 5 - Covil do Lagarto", grade, escadas)
     mundo.chefe = criar_lagarto(8, 8)
     return mundo
