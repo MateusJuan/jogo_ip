@@ -82,7 +82,7 @@ As fotos podem ser adicionadas por link ou como arquivos em `assets/desenvolvedo
 
 | Foto | Desenvolvedor | Usuário |
 | --- | --- | --- |
-| Adicionar foto | Felipe Manoel Silva | `fms5` |
+| <img src="assets/desenvolvedores/fms5.jpeg" width="64" alt="Foto de Felipe Manoel Silva">| Felipe Manoel Silva | `fms5` |
 | Adicionar foto | Karllos Henrique Almeida Braga de Souza | `khabs` |
 | <img src="assets/desenvolvedores/mjhs.jpeg" width="64" alt="Foto de Mateus Juan Higino dos Santos"> | Mateus Juan Higino dos Santos | `mjhs` |
 | Adicionar foto | Matheus Santos de Mesquita | `msm5` |
